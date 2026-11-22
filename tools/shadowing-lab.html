@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- ourgame-meta
+{
+  "title": "Shadowing Lab",
+  "description": "IELTS Listening uchun shadowing: iborani eshitib, speaker ortidan takrorlang. Tezlik va loop sozlamalari bilan.",
+  "icon": "🎧",
+  "colors": ["#0f172a", "#38bdf8", "#e2e8f0"],
+  "config": {"ai_tier": "fast", "category": "listening", "tags": ["shadowing", "pronunciation", "listening"]}
+}
+-->
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadowing Lab</title>
+<style>
+:root{--accent:#17171a;--accent-contrast:#fff;--radius:14px;--card:#fff;--text:#17171a;--muted:rgba(0,0,0,.48);--border:rgba(0,0,0,.09);--bg:#f6f5f2}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:900px;margin:0 auto;padding:18px}.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 14px}
+.kicker{font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}h1{font-size:clamp(22px,4vw,34px);margin:4px 0 0;letter-spacing:-.02em}
+.muted{color:var(--muted);font-size:13px;line-height:1.55}.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}button{font:inherit;border:0;border-radius:999px;padding:11px 16px;min-height:44px;font-weight:800;cursor:pointer;transition:.15s}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);color:var(--accent-contrast)}.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.line{font-size:clamp(18px,3.5vw,26px);line-height:1.55;font-weight:800;letter-spacing:-.01em;margin:14px 0;min-height:84px}
+.sentence{padding:8px 0;border-top:1px solid var(--border);font-size:13px;line-height:1.5}.sentence:first-child{border-top:0}.sentence.active{font-weight:800;color:var(--accent)}
+select{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);min-height:42px}
+.chip{background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent);padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.tip{background:color-mix(in srgb,var(--accent) 6%,transparent);border-left:3px solid var(--accent);padding:10px 12px;border-radius:8px;font-size:12px;line-height:1.55}
+@media(max-width:600px){.wrap{padding:12px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><div><div class="kicker">IELTS Listening</div><h1>Shadowing Lab</h1>
+    <div class="muted">Eshitib, <b>bir oz orqada</b> takrorlang — ritm, urg‘u va bog‘langan nutqni o‘zlashtirasiz.</div></div>
+    <div class="chip" id="status">Tayyor</div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="primary" id="playBtn">▶ Eshitish</button>
+        <button class="ghost" id="stopBtn">■ To‘xtatish</button>
+        <button class="ghost" id="nextBtn">Keyingi →</button>
+      </div>
+      <div class="row">
+        <label class="muted">Tezlik <select id="rate"><option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option></select></label>
+        <label class="muted"><input type="checkbox" id="loop"> Loop</label>
+      </div>
+    </div>
+    <div class="line" id="line">Loading…</div>
+    <div class="tip">Maslahat: avval matnni o‘qing, keyin ovoz bilan birga takrorlang. Har bir iborani 2–3 marta takrorlang; keyin loopni o‘chirib, faqat eshitib takrorlang.</div>
+  </div>
+  <div class="card"><div class="kicker" style="margin-bottom:4px">Iboralar</div><div id="list"></div></div>
+</div>
+<script>
+const SENTENCES = [
+  "The library has extended its opening hours during the exam period.",
+  "Most participants said the workshop was more useful than they had expected.",
+  "The train to the airport leaves every twenty minutes from platform four.",
+  "Although the weather was poor, the outdoor event attracted a large crowd.",
+  "Researchers are investigating how small changes in routine affect sleep quality.",
+  "The city council plans to reduce traffic in the centre by introducing a new bus route.",
+  "Students who submitted their applications early were more likely to receive a place.",
+  "The museum’s collection includes objects from several different periods of history."
+];
+let idx=0, rate=1, loop=false, speaking=false, state={};
+const $=id=>document.getElementById(id);
+function applyDesign(d){if(!d)return;const r=document.documentElement.style;r.setProperty('--accent',d.accent||'#17171a');r.setProperty('--accent-contrast',d.accentContrast||'#fff');r.setProperty('--radius',d.radius||'14px');r.setProperty('--bg',d.background||'#f6f5f2');r.setProperty('--card',d.card||'#fff');r.setProperty('--text',d.text||'#17171a');r.setProperty('--border',d.border||'rgba(0,0,0,.09)')}
+function send(type,payload={}){parent.postMessage({type,...payload},'*')}
+function render(){const s=SENTENCES[idx];$('line').textContent=s;$('list').innerHTML=SENTENCES.map((x,i)=>'<div class="sentence '+(i===idx?'active':'')+'" data-i="'+i+'">'+(i+1)+'. '+x+'</div>').join('');$('list').querySelectorAll('.sentence').forEach(el=>el.onclick=()=>{idx=Number(el.dataset.i);render();})}
+function speak(){if(!('speechSynthesis' in window)){alert('Bu brauzerda text-to-speech mavjud emas.');return}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SENTENCES[idx]);u.rate=rate;u.lang='en-GB';speaking=true;$('status').textContent='Eshitilmoqda…';u.onend=()=>{speaking=false;$('status').textContent='Tayyor';if(loop)setTimeout(()=>{if(loop)speak()},700)};u.onerror=()=>{speaking=false;$('status').textContent='Xato'};window.speechSynthesis.speak(u)}
+$('playBtn').onclick=speak;$('stopBtn').onclick=()=>{window.speechSynthesis.cancel();speaking=false;$('status').textContent='To‘xtatildi'};
+$('nextBtn').onclick=()=>{idx=(idx+1)%SENTENCES.length;render();if(!speaking)speak()};
+$('rate').onchange=e=>{rate=Number(e.target.value);state.rate=rate;send('og:state:set',{key:'settings',value:state})};
+$('loop').onchange=e=>{loop=e.target.checked;state.loop=loop;send('og:state:set',{key:'settings',value:state})};
+$('line').onclick=speak;
+window.addEventListener('message',e=>{const m=e.data||{};if(m.type==='og:init'){applyDesign(m.design);send('og:ready')}if(m.type==='og:state:value'&&m.key==='settings'&&m.value){state=m.value;if(state.rate){rate=state.rate;$('rate').value=String(state.rate)}if(state.loop){loop=true;$('loop').checked=true}}});
+send('og:ready');render();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!-- ourgame-meta
+{
+  "title": "Paraphrase Gym",
+  "description": "IELTS Writing uchun paraphrase mashqi: jumlani boshqacha yozing, AI ma’no saqlanganini va til sifatini baholaydi.",
+  "icon": "🔁",
+  "colors": ["#0f172a", "#8b5cf6", "#e2e8f0"],
+  "config": {"ai_tier": "balanced", "category": "writing", "tags": ["paraphrase", "writing", "vocabulary"]}
+}
+-->
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paraphrase Gym</title>
+<style>
+:root{--accent:#17171a;--accent-contrast:#fff;--radius:14px;--card:#fff;--text:#17171a;--muted:rgba(0,0,0,.48);--border:rgba(0,0,0,.09);--bg:#f6f5f2}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:900px;margin:0 auto;padding:18px}.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 14px}
+.kicker{font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}h1{font-size:clamp(22px,4vw,34px);margin:4px 0 0;letter-spacing:-.02em}
+.muted{color:var(--muted);font-size:13px;line-height:1.55}.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}button{font:inherit;border:0;border-radius:999px;padding:11px 16px;min-height:44px;font-weight:800;cursor:pointer;transition:.15s}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);color:var(--accent-contrast)}.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.prompt{font-size:clamp(18px,3vw,24px);line-height:1.55;font-weight:800;letter-spacing:-.01em;margin:8px 0 14px}
+textarea{width:100%;min-height:110px;resize:vertical;font:inherit;font-size:15px;line-height:1.6;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);outline:none}textarea:focus{border-color:var(--accent)}
+.chip{background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent);padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.score{font-size:34px;font-weight:900;line-height:1}.result{font-size:14px;line-height:1.65}.result h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin:12px 0 4px;opacity:.55}
+.pill{display:inline-block;background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:999px;padding:4px 8px;font-size:11px;margin:2px}
+.error{background:#fee2e2;color:#991b1b;border-radius:10px;padding:10px;font-size:12px}
+.tip{background:color-mix(in srgb,var(--accent) 6%,transparent);border-left:3px solid var(--accent);padding:10px 12px;border-radius:8px;font-size:12px;line-height:1.55}
+@media(max-width:600px){.wrap{padding:12px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><div><div class="kicker">IELTS Writing</div><h1>Paraphrase Gym</h1>
+    <div class="muted">Ma’noni saqlab, boshqa so‘z va struktura bilan qayta yozing. AI bahosi — maslahat, rasmiy band emas.</div></div>
+    <div class="chip" id="best">Best: — / 9</div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <span class="kicker">Asl jumla</span><span class="muted" id="counter">1 / 8</span>
+    </div>
+    <div class="prompt" id="prompt">Loading…</div>
+    <textarea id="answer" placeholder="Paraphrasingizni yozing…" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="checkBtn">AI baholash</button>
+      <button class="ghost" id="nextBtn">Keyingi →</button>
+      <button class="ghost" id="hintBtn">Maslahat</button>
+    </div>
+    <div id="hint" class="tip" style="margin-top:10px;display:none"></div>
+    <div id="error" class="error" style="margin-top:10px;display:none"></div>
+  </div>
+  <div class="card" id="resultCard" style="display:none">
+    <div class="row" style="justify-content:space-between"><div><div class="kicker">AI bahosi</div><div class="muted">Ma’no + til sifati</div></div><div class="score" id="score">—</div></div>
+    <div class="result" id="result"></div>
+  </div>
+</div>
+<script>
+const PROMPTS = [
+  {text:"Many people believe that governments should invest more money in public transport.", hint:"invest → allocate funding; public transport → buses, trains and metro systems."},
+  {text:"The number of students choosing online courses has increased significantly in recent years.", hint:"the number of → the proportion of; increased significantly → risen sharply."},
+  {text:"Some people argue that technology has made communication less personal.", hint:"argue → claim; less personal → more impersonal."},
+  {text:"Children should be encouraged to read for pleasure from an early age.", hint:"encouraged → motivated; from an early age → during childhood."},
+  {text:"The main cause of traffic congestion in cities is the growing number of private cars.", hint:"main cause → primary reason; growing number → rising quantity."},
+  {text:"Employers often prefer candidates who have practical experience rather than only academic qualifications.", hint:"prefer → favour; practical experience → hands-on experience."},
+  {text:"Governments should provide financial support for families with low incomes.", hint:"provide financial support → offer financial assistance; low incomes → low-income households."},
+  {text:"International tourism can bring economic benefits but may also damage local traditions.", hint:"bring benefits → generate revenue; damage → harm / undermine."}
+];
+let idx=0,state={},busy=false;
+const $=id=>document.getElementById(id);
+function applyDesign(d){if(!d)return;const r=document.documentElement.style;r.setProperty('--accent',d.accent||'#17171a');r.setProperty('--accent-contrast',d.accentContrast||'#fff');r.setProperty('--radius',d.radius||'14px');r.setProperty('--bg',d.background||'#f6f5f2');r.setProperty('--card',d.card||'#fff');r.setProperty('--text',d.text||'#17171a');r.setProperty('--border',d.border||'rgba(0,0,0,.09)')}
+function send(type,payload={}){parent.postMessage({type,...payload},'*')}
+function setBest(){const b=state.best_score||0;$('best').textContent=b?'Best: '+b+' / 9':'Best: — / 9'}
+function render(){const p=PROMPTS[idx];$('prompt').textContent=p.text;$('counter').textContent=(idx+1)+' / '+PROMPTS.length;$('answer').value='';$('hint').style.display='none';$('hint').textContent=p.hint;$('error').style.display='none';$('resultCard').style.display='none';$('answer').focus()}
+function showError(msg){$('error').textContent=msg;$('error').style.display='block'}
+function askAI(){
+  if(busy)return;const text=$('answer').value.trim();
+  if(text.split(/\s+/).length<5)return showError('Kamida 5 so‘z yozing.');
+  busy=true;$('checkBtn').disabled=true;$('error').style.display='none';
+  const schema={type:'object',properties:{score:{type:'number'},meaning:{type:'string'},feedback:{type:'string'},improved:{type:'string'},changes:{type:'array',items:{type:'string'}}},required:['score','feedback','meaning']};
+  send('og:ai:request',{id:Date.now(),tier:'balanced',max_tokens:700,schema,prompt:
+    'You are an IELTS paraphrase coach. Compare the original sentence and the student paraphrase. Judge: (1) meaning preserved, (2) grammar, (3) vocabulary/range, (4) no copied chunks. Return JSON only matching the schema. Text in Uzbek. Be strict but helpful. Original: '+PROMPTS[idx].text+' Student: '+text
+  });
+}
+window.addEventListener('message',e=>{const m=e.data||{};
+  if(m.type==='og:init'){applyDesign(m.design);send('og:ready')}
+  if(m.type==='og:state:value'&&m.key==='progress'&&m.value){state=m.value;setBest()}
+  if(m.type==='og:ai:result'){
+    busy=false;$('checkBtn').disabled=false;const d=m.data||{};
+    if(!d.score&&d.score!==0){return showError('AI javobi formati noto‘g‘ri. Qayta urinib ko‘ring.')}
+    $('score').textContent=d.score;$('resultCard').style.display='block';
+    $('result').innerHTML='<div><span class="pill">Ma’no: '+String(d.meaning||'—')+'</span></div><div style="margin-top:8px">'+String(d.feedback||'')+'</div>'+(d.improved?'<h3>Yaxshiroq variant</h3><div>'+String(d.improved)+'</div>':'')+'<h3>O‘zgarishlar</h3><div>'+(Array.isArray(d.changes)?d.changes.map(x=>'<span class="pill">'+String(x)+'</span>').join(''):'—')+'</div>';
+    if(Number(d.score)>Number(state.best_score||0))state.best_score=Number(d.score);state.attempts=(state.attempts||0)+1;setBest();send('og:state:set',{key:'progress',value:state});
+  }
+  if(m.type==='og:ai:error'){busy=false;$('checkBtn').disabled=false;showError(m.code==='quota_exceeded'?'Bugun uchun AI limiti tugadi. Ertaga qayta urinib ko‘ring.':(m.detail||'AI xatosi. Qayta urinib ko‘ring.'))}
+});
+$('checkBtn').onclick=askAI;$('nextBtn').onclick=()=>{idx=(idx+1)%PROMPTS.length;render()};$('hintBtn').onclick=()=>{const h=$('hint');h.style.display=h.style.display==='none'?'block':'none'};
+send('og:ready');setBest();render();
+</script>
+</body>
+</html>

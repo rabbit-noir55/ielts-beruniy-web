@@ -18,10 +18,17 @@ import { fetchTools } from "../utils/toolsApi";
 import { isRoundUpGroup } from "../utils/api";
 import { deviceType } from "../utils/device";
 
+const CATEGORY_LABELS = {
+  all: "Barchasi", reading: "Reading", listening: "Listening",
+  writing: "Writing", speaking: "Speaking", vocabulary: "Vocabulary",
+  exam: "Imtihon", general: "Umumiy",
+};
+
 const BUILTIN_TOOLS = [
   {
     key: "boost",
     to: "/tools/boost",
+    category: "reading",
     title: "Band Booster",
     desc: "Natijalaringizni tahlil qiling, zaif joylarni toping va AI reja oling.",
     icon: faChartLine,
@@ -31,6 +38,7 @@ const BUILTIN_TOOLS = [
   {
     key: "band",
     to: "/tools/band",
+    category: "exam",
     title: "Band kalkulyator",
     desc: "Listening, Reading va Writing natijalaridan umumiy bandni hisoblang.",
     icon: faCalculator,
@@ -39,6 +47,7 @@ const BUILTIN_TOOLS = [
   {
     key: "typing",
     to: "/typing",
+    category: "writing",
     title: "Typing test",
     desc: "Yozish tezligi va aniqlikni tekshiring.",
     icon: faKeyboard,
@@ -47,6 +56,7 @@ const BUILTIN_TOOLS = [
   {
     key: "words",
     to: "/tools/words",
+    category: "writing",
     title: "Word Counter",
     desc: "Matndagi so'z va belgilar sonini sanang.",
     icon: faFileLines,
@@ -55,6 +65,7 @@ const BUILTIN_TOOLS = [
   {
     key: "dictionary",
     to: "/tools/dictionary",
+    category: "vocabulary",
     title: "Dictionary",
     desc: "So'z ma'nosi va ta'rifini darhol toping.",
     icon: faBook,
@@ -63,6 +74,7 @@ const BUILTIN_TOOLS = [
   {
     key: "vocabulary",
     to: "/tools/vocabulary",
+    category: "vocabulary",
     title: "Vocabulary Quiz",
     desc: "1 200+ inglizcha-o'zbekcha so'z kartochkalari testi.",
     icon: faBookOpen,
@@ -71,6 +83,7 @@ const BUILTIN_TOOLS = [
   {
     key: "speaking",
     to: "/tools/speaking-draw",
+    category: "speaking",
     title: "Random Speaking",
     desc: "Part 2 uchun tasodifiy cue card — tayyorgarlik va javob taymeri.",
     icon: faMicrophone,
@@ -156,6 +169,17 @@ function ToolCard({ tool, isDark, delay }) {
         {tool.desc || "—"}
       </p>
 
+      <div className="relative mt-3 flex flex-wrap items-center gap-1.5">
+        <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${isDark ? "bg-white/[0.06] text-white/45" : "bg-black/[0.05] text-black/45"}`}>
+          {CATEGORY_LABELS[tool.category] || tool.category || "Umumiy"}
+        </span>
+        {tool.aiTier && (
+          <span className="rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--accent)]">
+            AI: {tool.aiTier}
+          </span>
+        )}
+      </div>
+
       <span
         className={`relative mt-4 inline-flex items-center gap-1.5 text-xs font-semibold ${
           isDark ? "text-white/70 group-hover:text-white" : "text-black/60 group-hover:text-[#17171A]"
@@ -177,6 +201,7 @@ export default function Tools({ theme = "dark" }) {
   const [customTools, setCustomTools] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all");
 
   useEffect(() => {
     let alive = true;
@@ -208,6 +233,9 @@ export default function Tools({ theme = "dark" }) {
       color: t.color,
       colors: [],
       emoji: "",
+      category: t.category || "general",
+      tags: t.tags || [],
+      aiTier: "",
     }));
 
     const custom = customTools.map((t) => ({
@@ -222,16 +250,31 @@ export default function Tools({ theme = "dark" }) {
         typeof t.icon === "string" && !t.icon.trim().toLowerCase().startsWith("<svg")
           ? t.icon || "🧰"
           : "",
+      category: t.config?.category || "general",
+      tags: Array.isArray(t.config?.tags) ? t.config.tags : [],
+      aiTier: t.config?.ai_tier || "",
     }));
 
     return [...builtins, ...custom];
   }, [customTools]);
 
+  const categories = useMemo(() => {
+    const seen = new Map();
+    tools.forEach((t) => {
+      const key = t.category || "general";
+      if (!seen.has(key)) seen.set(key, t.category || "general");
+    });
+    return ["all", ...seen.keys()];
+  }, [tools]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return tools;
-    return tools.filter((t) => `${t.title} ${t.desc}`.toLowerCase().includes(q));
-  }, [tools, query]);
+    return tools.filter((t) => {
+      if (category !== "all" && t.category !== category) return false;
+      if (!q) return true;
+      return `${t.title} ${t.desc} ${(t.tags || []).join(" ")}`.toLowerCase().includes(q);
+    });
+  }, [tools, query, category]);
 
   return (
     <div
@@ -295,6 +338,27 @@ export default function Tools({ theme = "dark" }) {
             <FontAwesomeIcon icon={faXmark} className="text-xs" />
           </button>
         )}
+      </div>
+
+      {/* Kategoriyalar — App Store uslubi */}
+      <div className="flex flex-wrap gap-2">
+        {categories.map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setCategory(key)}
+            aria-pressed={category === key}
+            className={`min-h-9 rounded-full border px-3 text-xs font-bold transition ${
+              category === key
+                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]"
+                : isDark
+                  ? "border-white/15 text-white/55 hover:bg-white/5"
+                  : "border-black/15 text-black/55 hover:bg-black/[0.03]"
+            }`}
+          >
+            {CATEGORY_LABELS[key] || key}
+          </button>
+        ))}
       </div>
 
       {/* Ro'yxat */}

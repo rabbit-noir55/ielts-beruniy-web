@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- ourgame-meta
+{
+  "title": "Reading Speed & Pacing",
+  "description": "IELTS Reading tezligini o‘lchang: WPM, tushunish foizi va 20 daqiqalik pacing mashqi.",
+  "icon": "⏱️",
+  "colors": ["#0f172a", "#22c55e", "#e2e8f0"],
+  "config": {"ai_tier": "fast", "category": "reading", "tags": ["speed", "pacing", "comprehension"]}
+}
+-->
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Speed & Pacing</title>
+<style>
+:root{--accent:#17171a;--accent-contrast:#fff;--radius:14px;--card:#fff;--text:#17171a;--muted:rgba(0,0,0,.48);--border:rgba(0,0,0,.09);--bg:#f6f5f2}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:980px;margin:0 auto;padding:18px}.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 14px}
+.kicker{font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}h1{font-size:clamp(22px,4vw,34px);margin:4px 0 0;letter-spacing:-.02em}
+.muted{color:var(--muted);font-size:13px;line-height:1.55}.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}button{font:inherit;border:0;border-radius:999px;padding:11px 16px;min-height:44px;font-weight:800;cursor:pointer;transition:.15s}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);color:var(--accent-contrast)}.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.chip{background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent);padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.passage{font-size:15px;line-height:1.8;max-height:46vh;overflow:auto;white-space:pre-wrap;padding-right:6px}.timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:26px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}.stat{background:color-mix(in srgb,var(--text) 4%,transparent);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:22px;margin-top:2px}.q{border-top:1px solid var(--border);padding:12px 0}.q:first-child{border-top:0}.q p{font-weight:700;font-size:13px;margin:0 0 8px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--border);border-radius:10px;margin:6px 0;font-size:13px;cursor:pointer}.opt input{margin-top:2px;accent-color:var(--accent)}
+.bar{height:8px;border-radius:999px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden;margin-top:6px}.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.hidden{display:none}select{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);min-height:42px}
+@media(max-width:600px){.wrap{padding:12px}.card{padding:13px}.passage{max-height:38vh;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div><div class="kicker">IELTS Reading</div><h1>Reading Speed &amp; Pacing</h1>
+      <div class="muted">Tezlikni emas, <b>tezlik + tushunish</b>ni o‘lchang. Maqsad: 20 daqiqada bitta passage.</div>
+    </div>
+    <div class="chip" id="best">Best: — WPM</div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <select id="passageSel" aria-label="Matn tanlash">
+          <option value="0">Matn 1 — urban trees</option>
+          <option value="1">Matn 2 — sleep and memory</option>
+          <option value="2">Matn 3 — remote work</option>
+        </select>
+        <span class="muted" id="wordCount">— so‘z</span>
+      </div>
+      <div class="row">
+        <div class="timer" id="timer">00:00</div>
+        <button class="primary" id="startBtn">Boshlash</button>
+        <button class="ghost" id="finishBtn" disabled>Tugatdim</button>
+      </div>
+    </div>
+    <div class="passage" id="passage"></div>
+  </div>
+  <div class="card hidden" id="quizCard">
+    <div class="row" style="justify-content:space-between">
+      <div><div class="kicker">Natija</div><div class="muted" id="resultLine">—</div></div>
+      <button class="ghost" id="againBtn">Yana urinish</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="muted">Tezlik</span><b id="wpm">—</b><span class="muted">WPM</span></div>
+      <div class="stat"><span class="muted">Tushunish</span><b id="comp">—</b><span class="muted">%</span></div>
+      <div class="stat"><span class="muted">Vaqt</span><b id="used">—</b><span class="muted">soniya</span></div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div id="questions" style="margin-top:12px"></div>
+    <button class="primary" id="checkBtn" style="margin-top:10px">Javoblarni tekshirish</button>
+    <div id="feedback" class="muted" style="margin-top:8px"></div>
+  </div>
+</div>
+<script>
+const PASSAGES = [
+  {title:"Urban trees", text:"Urban trees are often treated as decoration, but their value is far more practical. A mature tree can cool the air around it by several degrees, reduce the energy needed to cool nearby buildings, and absorb rainwater that would otherwise rush into drains. During heatwaves, the shade of a single street tree can make a pavement comfortable enough to walk on.\n\nThe benefits are not distributed evenly. Wealthier neighbourhoods tend to have older, larger trees and more of them, while poorer areas often have younger trees or none at all. Researchers describe this as a canopy gap. The gap matters because the people who are most exposed to heat and air pollution are often the least able to pay for air conditioning or to travel to cooler places.\n\nPlanting is only the first step. Young trees need water, protection and regular care for years before they provide the shade that makes them valuable. A city that plants thousands of trees but does not fund their maintenance may end up with a temporary headline rather than a lasting canopy.", qs:[
+    {q:"What is one practical benefit of mature urban trees?", a:["They reduce cooling costs for nearby buildings.","They replace the need for public transport.","They increase traffic speed.","They remove the need for drains."], c:0},
+    {q:"What does the passage say about the ‘canopy gap’?", a:["It is caused only by climate change.","Tree cover is unevenly distributed between richer and poorer areas.","It affects only rural areas.","It has no effect on heat exposure."], c:1},
+    {q:"Why does the writer mention maintenance?", a:["To argue that planting alone is not enough.","To show that trees are too expensive.","To criticise researchers.","To explain how to drive in cities."], c:0}
+  ]},
+  {title:"Sleep and memory", text:"For decades, students have been told to study late into the night before an exam. Research on sleep suggests that this advice may be counterproductive. During sleep, the brain does not simply rest; it replays and reorganises information gathered during the day. This process, often called consolidation, helps turn fragile memories into more stable ones.\n\nThe timing matters as much as the amount. Deep sleep, which is concentrated in the first part of the night, appears to support factual memory. Rapid eye movement sleep, which becomes more frequent towards morning, is associated with creative connections and emotional processing. A short night that cuts off the morning hours may therefore remove a stage that is particularly useful for linking ideas.\n\nNone of this means that sleep can replace study. Without prior learning, there is little for the brain to consolidate. The practical message is simpler: spread study across several days, sleep regularly, and avoid treating sleep as an optional extra that can be sacrificed whenever a deadline approaches.", qs:[
+    {q:"What happens during sleep according to the passage?", a:["The brain completely stops processing information.","The brain replays and reorganises information.","The brain forgets everything learned that day.","The brain only repairs muscles."], c:1},
+    {q:"Which sleep stage is linked to creative connections?", a:["Deep sleep","REM sleep","Light sleep","Afternoon naps"], c:1},
+    {q:"What is the writer’s main recommendation?", a:["Study only at night.","Sleep can replace study.","Spread study and sleep regularly.","Avoid sleep before exams."], c:2}
+  ]},
+  {title:"Remote work", text:"Remote work was once a niche arrangement. The past few years turned it into a large-scale experiment, and the results are more nuanced than either its strongest supporters or critics suggest. Many employees report saving time on commuting and having more control over their day. Some managers report that certain kinds of focused work, such as writing or analysis, are easier to complete without office interruptions.\n\nOther tasks are harder. New employees often learn by overhearing conversations, asking quick questions and watching how colleagues handle problems. These small interactions are difficult to reproduce on a video call. Team creativity can also suffer when spontaneous discussion disappears and every meeting must be scheduled.\n\nThe most successful organisations tend to treat remote work as a design problem rather than a binary choice. They decide which tasks need face-to-face time and which do not, and they make those expectations explicit. The question is not simply ‘office or home?’ but ‘what does this work need?’", qs:[
+    {q:"What benefit of remote work is mentioned?", a:["More commuting time","Less control over the day","Time saved on commuting","More office interruptions"], c:2},
+    {q:"Why can new employees struggle remotely?", a:["They cannot use computers.","Small informal learning moments are harder to reproduce.","They are not allowed to ask questions.","They have no access to email."], c:1},
+    {q:"What approach do successful organisations take?", a:["They force everyone into the office.","They treat it as a design problem and match tasks to settings.","They ban all meetings.","They ignore employee preferences."], c:1}
+  ]}
+];
+let idx=0,started=0,timerId=null,finished=false,state={};
+const $=id=>document.getElementById(id);
+function applyDesign(d){if(!d)return;const r=document.documentElement.style;r.setProperty('--accent',d.accent||'#17171a');r.setProperty('--accent-contrast',d.accentContrast||'#fff');r.setProperty('--radius',d.radius||'14px');r.setProperty('--bg',d.background||'#f6f5f2');r.setProperty('--card',d.card||'#fff');r.setProperty('--text',d.text||'#17171a');r.setProperty('--border',d.border||'rgba(0,0,0,.09)')}
+function send(type,payload={}){parent.postMessage({type,...payload},'*')}
+function setBestUI(){const w=state.best_wpm||0;$('best').textContent=w?'Best: '+w+' WPM':'Best: — WPM'}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function loadPassage(){const p=PASSAGES[idx];$('passage').textContent=p.text;$('wordCount').textContent=p.text.trim().split(/\s+/).length+' so‘z';$('quizCard').classList.add('hidden');$('feedback').textContent='';$('questions').innerHTML='';finished=false;started=0;clearInterval(timerId);$('timer').textContent='00:00';$('startBtn').disabled=false;$('finishBtn').disabled=true}
+function start(){if(started)return;started=Date.now();$('startBtn').disabled=true;$('finishBtn').disabled=false;timerId=setInterval(()=>{$('timer').textContent=fmt(Math.floor((Date.now()-started)/1000))},250)}
+function finish(){if(!started||finished)return;finished=true;clearInterval(timerId);const secs=Math.max(1,Math.floor((Date.now()-started)/1000));const p=PASSAGES[idx];const words=p.text.trim().split(/\s+/).length;const wpm=Math.round(words/(secs/60));$('used').textContent=secs;$('wpm').textContent=wpm;$('comp').textContent='—';$('resultLine').textContent='Savollarga javob bering — tushunish foizi chiqadi.';$('bar').style.width='0%';$('questions').innerHTML=p.qs.map((q,qi)=>'<div class="q"><p>'+(qi+1)+'. '+q.q+'</p>'+q.a.map((a,ai)=>'<label class="opt"><input type="radio" name="q'+qi+'" value="'+ai+'"><span>'+a+'</span></label>').join('')+'</div>').join('');$('quizCard').classList.remove('hidden');$('finishBtn').disabled=true;state.last_wpm=wpm;state.last_seconds=secs}
+function check(){const p=PASSAGES[idx];let correct=0;p.qs.forEach((q,qi)=>{const v=document.querySelector('input[name=q'+qi+']:checked');if(v&&Number(v.value)===q.c){correct++;v.closest('.opt').style.borderColor='#16a34a'}else if(v){v.closest('.opt').style.borderColor='#dc2626'}});const pct=Math.round(correct/p.qs.length*100);$('comp').textContent=pct;$('bar').style.width=pct+'%';const wpm=Number($('wpm').textContent)||0;$('resultLine').textContent=correct+'/'+p.qs.length+' to‘g‘ri. '+wpm+' WPM + '+pct+'% tushunish.';$('feedback').textContent=pct>=67&&wpm>=180?'Yaxshi: tezlik va tushunish balansda. Endi 20 daqiqalik to‘liq passage mashqiga o‘ting.':pct<67?'Tushunish past: tezlikni bir oz pasaytirib, savol kalit so‘zlarini belgilang.':'Tezlik past: har kuni 10 daqiqa timed reading qiling.';if(!state.best_wpm||wpm>state.best_wpm)state.best_wpm=wpm;if(!state.best_comp||pct>state.best_comp)state.best_comp=pct;state.attempts=(state.attempts||0)+1;setBestUI();send('og:state:set',{key:'progress',value:state})}
+$('startBtn').onclick=start;$('finishBtn').onclick=finish;$('checkBtn').onclick=check;$('againBtn').onclick=()=>{clearInterval(timerId);loadPassage()};$('passageSel').onchange=e=>{idx=Number(e.target.value);clearInterval(timerId);loadPassage()};
+window.addEventListener('message',e=>{const m=e.data||{};if(m.type==='og:init'){applyDesign(m.design);send('og:ready')}if(m.type==='og:state:all'){state=m.items||{};setBestUI()}if(m.type==='og:state:value'&&m.key==='progress'){state=m.value||{};setBestUI()}});
+send('og:ready');send('og:state:all',{id:1});loadPassage();
+</script>
+</body>
+</html>

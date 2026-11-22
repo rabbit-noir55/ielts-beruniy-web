@@ -164,3 +164,15 @@
 - [x] TestResults nested details fix + Band Booster havolasi
 - [x] ToolPlay `og:ai` bridge, AdminTools AI darajasi, AdminAI model tier
 - [x] Playwright: mistakes/coach desktop+mobile, overflow yo'q; lint 0 error, build OK
+
+### 2026-11-22 — Tool Store: yangi drill tool'lari
+
+- [x] Admin HTML tool sifatida 5 ta yangi tool qo'shildi (kodga hardcode qilinmadi):
+      Reading Speed & Pacing, Shadowing Lab, Dictation Trainer, Paraphrase Gym (AI),
+      Cue Card Coach
+- [x] Tool source'lari `tools/*.html`; metadata `category`, `tags`, `ai_tier`
+- [x] Tools page: kategoriya chiplari, AI tier badge, category/tag qidiruvi
+- [x] Playwright: 5 tool ochildi, Reading Speed timer/quiz, Paraphrase AI (schema),
+      Cue Card timer; desktop/mobile overflow yo'q
+- [ ] Keyingi bosqich: Tool Store manifest/versioning/permissions/ratings va
+      AI Examiner/adaptive item bank

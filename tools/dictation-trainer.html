@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!-- ourgame-meta
+{
+  "title": "Dictation Trainer",
+  "description": "IELTS Listening diktanti: jumlani eshitib yozing, so‘zma-so‘z tekshiring. Imlo va bog‘langan nutqni mashq qiling.",
+  "icon": "✍️",
+  "colors": ["#0f172a", "#f59e0b", "#e2e8f0"],
+  "config": {"ai_tier": "fast", "category": "listening", "tags": ["dictation", "spelling", "listening"]}
+}
+-->
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dictation Trainer</title>
+<style>
+:root{--accent:#17171a;--accent-contrast:#fff;--radius:14px;--card:#fff;--text:#17171a;--muted:rgba(0,0,0,.48);--border:rgba(0,0,0,.09);--bg:#f6f5f2}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:900px;margin:0 auto;padding:18px}.hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 14px}
+.kicker{font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}h1{font-size:clamp(22px,4vw,34px);margin:4px 0 0;letter-spacing:-.02em}
+.muted{color:var(--muted);font-size:13px;line-height:1.55}.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}button{font:inherit;border:0;border-radius:999px;padding:11px 16px;min-height:44px;font-weight:800;cursor:pointer;transition:.15s}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);color:var(--accent-contrast)}.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+textarea{width:100%;min-height:110px;resize:vertical;font:inherit;font-size:15px;line-height:1.6;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);outline:none}
+textarea:focus{border-color:var(--accent)}
+.chip{background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent);padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.result{font-size:14px;line-height:1.7;margin-top:10px}.word{padding:2px 4px;border-radius:4px;display:inline-block;margin:1px}.ok{background:#dcfce7;color:#166534}.miss{background:#fee2e2;color:#991b1b}.extra{background:#fef3c7;color:#92400e}
+.stat{display:inline-flex;gap:6px;align-items:baseline;margin-right:16px}.stat b{font-size:22px}
+.tip{background:color-mix(in srgb,var(--accent) 6%,transparent);border-left:3px solid var(--accent);padding:10px 12px;border-radius:8px;font-size:12px;line-height:1.55}
+@media(max-width:600px){.wrap{padding:12px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><div><div class="kicker">IELTS Listening</div><h1>Dictation Trainer</h1>
+    <div class="muted">Jumlani eshitib yozing. So‘zma-so‘z tekshirish imlo va kichik so‘zlarni sezishni o‘rgatadi.</div></div>
+    <div class="chip" id="best">Best: — %</div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="primary" id="playBtn">▶ Eshitish</button>
+        <button class="ghost" id="slowBtn">🐢 Sekin</button>
+        <button class="ghost" id="nextBtn">Keyingi →</button>
+      </div>
+      <span class="muted" id="counter">1 / 8</span>
+    </div>
+    <p class="tip" style="margin:12px 0">Avval butun jumlani eshiting, keyin yozing. Tekshirgandan so‘ng xato so‘zlarni qayta yozib ko‘ring.</p>
+    <textarea id="answer" placeholder="Eshitganlaringizni shu yerga yozing…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="checkBtn">Tekshirish</button>
+      <button class="ghost" id="revealBtn">Javobni ko‘rish</button>
+    </div>
+    <div id="result" class="result"></div>
+  </div>
+</div>
+<script>
+const SENTENCES = [
+  "The conference will begin at nine thirty in the main hall.",
+  "Please bring your passport and two recent photographs.",
+  "The nearest bus stop is about five minutes’ walk from here.",
+  "Applications must be submitted before the end of March.",
+  "The museum is closed on Mondays and public holidays.",
+  "There has been a slight delay because of the heavy traffic.",
+  "Visitors are asked not to touch the paintings in this room.",
+  "The course includes twelve weekly lessons and a final assessment."
+];
+let idx=0,state={},checked=false;
+const $=id=>document.getElementById(id);
+function applyDesign(d){if(!d)return;const r=document.documentElement.style;r.setProperty('--accent',d.accent||'#17171a');r.setProperty('--accent-contrast',d.accentContrast||'#fff');r.setProperty('--radius',d.radius||'14px');r.setProperty('--bg',d.background||'#f6f5f2');r.setProperty('--card',d.card||'#fff');r.setProperty('--text',d.text||'#17171a');r.setProperty('--border',d.border||'rgba(0,0,0,.09)')}
+function send(type,payload={}){parent.postMessage({type,...payload},'*')}
+function setBest(){const b=state.best_accuracy||0;$('best').textContent=b?'Best: '+b+' %':'Best: — %'}
+function speak(rate=0.95){if(!('speechSynthesis' in window))return alert('Text-to-speech bu brauzerda mavjud emas.');window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SENTENCES[idx]);u.lang='en-GB';u.rate=rate;window.speechSynthesis.speak(u)}
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim()}
+function render(){checked=false;$('answer').value='';$('result').innerHTML='';$('counter').textContent=(idx+1)+' / '+SENTENCES.length;$('answer').focus()}
+function check(){
+  const target=norm(SENTENCES[idx]);const user=norm($('answer').value);
+  const tw=target.split(' ').filter(Boolean),uw=user.split(' ').filter(Boolean);
+  const pool=[...uw];let ok=0;const rows=tw.map(w=>{const i=pool.indexOf(w);if(i>=0){pool.splice(i,1);ok++;return '<span class="word ok">'+w+'</span>'}return '<span class="word miss">'+w+'</span>'});
+  const extra=pool.map(w=>'<span class="word extra">'+w+'</span>').join(' ');
+  const pct=Math.round(ok/tw.length*100);$('result').innerHTML='<div><span class="stat"><b>'+pct+'%</b>to‘g‘ri</span><span class="stat"><b>'+ok+'/'+tw.length+'</b>so‘z</span></div><div style="margin-top:8px">'+rows.join(' ')+'</div>'+(extra?'<div style="margin-top:8px">Ortiqcha: '+extra+'</div>':'');
+  if(pct>(state.best_accuracy||0))state.best_accuracy=pct;state.attempts=(state.attempts||0)+1;setBest();send('og:state:set',{key:'progress',value:state});checked=true;
+}
+$('playBtn').onclick=()=>speak(0.95);$('slowBtn').onclick=()=>speak(0.7);$('checkBtn').onclick=check;
+$('revealBtn').onclick=()=>{$('result').innerHTML='<div class="muted">To‘g‘ri javob:</div><div style="font-weight:700;margin-top:4px">'+SENTENCES[idx]+'</div>'};
+$('nextBtn').onclick=()=>{idx=(idx+1)%SENTENCES.length;render();speak(0.95)};
+$('answer').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();check()}});
+window.addEventListener('message',e=>{const m=e.data||{};if(m.type==='og:init'){applyDesign(m.design);send('og:ready')}if(m.type==='og:state:value'&&m.key==='progress'&&m.value){state=m.value;setBest()}});
+send('og:ready');setBest();render();
+</script>
+</body>
+</html>
