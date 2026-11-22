@@ -223,3 +223,21 @@ Telegram a'zolari uchun sayt hisobi avtomatik yaratiladi (bog'langan guruhda).
 yo'naltiradi; sahifa `POST /auth/complete-name/` orqali ism-familiyani saqlaydi
 va keyin kerakli sahifaga qaytaradi. Admin Telegram a'zolar ro'yxatida
 «ISM KUTILMOQDA» va «Telegram hisobi» ko'rsatiladi.
+
+---
+
+## 8. Band Booster tool
+
+| Endpoint | Method | Izoh |
+|---|---|---|
+| `/tools/boost/` | GET | profil + skill statistikasi + weak + plan |
+| `/tools/boost/profile/` | POST | target band, imtihon sanasi, haftalik soat, focus |
+| `/tools/boost/tasks/` | POST | `{task_id, done}` |
+| `/tools/boost/diagnostic/` | GET/POST | part olish / javoblarni tekshirish |
+| `/tools/boost/plan/` | POST | AI haftalik reja |
+| `/tools/context/` | GET | HTML tool'lar uchun sanitized kontekst |
+
+Sahifa `/tools/boost` (`src/pages/BandBooster.jsx`), Tools cardida
+`hideForRoundUp`; `RequireGroup type="boost"` Round Up va ustozlarni bloklaydi.
+`ToolPlay.jsx` `og:init.capabilities = ["state","context"]` va
+`og:context:get` → `og:context` (read-only). AI feature: `study_plan`.

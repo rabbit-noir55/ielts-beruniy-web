@@ -22,6 +22,11 @@ export function setToolState(toolId, key, value) {
   });
 }
 
+/** Tool sandbox uchun o'quvchining sanitized IELTS konteksti. */
+export function fetchToolContext() {
+  return request("/tools/context/");
+}
+
 export function rateGame(gameId, starred) {
   return request(`/games/${gameId}/rating/`, {
     method: "POST",

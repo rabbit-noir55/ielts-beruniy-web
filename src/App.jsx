@@ -23,6 +23,7 @@ import { LanguageProvider } from "./utils/LanguageContext";
 
 const Settings = lazy(() => import("./pages/Settings"));
 const BandCalculator = lazy(() => import("./pages/BandCalculator"));
+const BandBooster = lazy(() => import("./pages/BandBooster"));
 const WordCounter = lazy(() => import("./pages/WordCounter"));
 const Competition = lazy(() => import("./pages/Competition"));
 const Listening = lazy(() => import("./pages/Listening"));
@@ -279,6 +280,7 @@ export default function App() {
           <Route path="/tools" element={<RequireAuth><Tools theme={theme} /></RequireAuth>} />
           <Route path="/tools/play/:id" element={<RequireAuth><Suspense fallback={<PageLoader theme={theme} />}><ToolPlay theme={theme} /></Suspense></RequireAuth>} />
           <Route path="/tools/ai" element={<RequireAuth><Suspense fallback={<PageLoader theme={theme} />}><AiTools theme={theme} /></Suspense></RequireAuth>} />
+          <Route path="/tools/boost" element={<RequireAuth><RequireGroup type="boost"><Suspense fallback={<PageLoader theme={theme} />}><BandBooster theme={theme} /></Suspense></RequireGroup></RequireAuth>} />
           <Route path="/tools/band" element={<RequireAuth><Suspense fallback={<PageLoader theme={theme} />}><BandCalculator theme={theme} /></Suspense></RequireAuth>} />
           <Route path="/tools/words" element={<RequireAuth><Suspense fallback={<PageLoader theme={theme} />}><WordCounter theme={theme} /></Suspense></RequireAuth>} />
           <Route path="/tools/dictionary" element={<RequireAuth><Suspense fallback={<PageLoader theme={theme} />}><Dictionary theme={theme} /></Suspense></RequireAuth>} />

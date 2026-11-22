@@ -6,6 +6,7 @@ import {
   Info,
   Book,
   BookOpen,
+  BarChart3,
   Gamepad2,
   Moon,
   Sun,
@@ -179,6 +180,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
 
   const toolIcon = (to) => {
     if (to === "/tools/ai") return Wand2;
+    if (to === "/tools/boost") return BarChart3;
     if (to === "/tools/band") return Calculator;
     if (to === "/tools/vocabulary") return BookOpen;
     if (to === "/tools/speaking-draw") return Mic;

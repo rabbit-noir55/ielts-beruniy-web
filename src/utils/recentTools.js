@@ -8,6 +8,7 @@ const MAX = 5;
 
 const TOOL_CATALOG = {
   "/tools/ai": "AI Checker & Generator",
+  "/tools/boost": "Band Booster",
   "/tools/band": "Band Calculator",
   "/tools/vocabulary": "Vocabulary Quiz",
   "/tools/speaking-draw": "Random Speaking",

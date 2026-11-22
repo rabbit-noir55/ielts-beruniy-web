@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faExpand, faCompress, faSpinner } from "@fortawesome/free-solid-svg-icons";
 import { getUser } from "../utils/api";
-import { buildSandboxDoc, fetchTool, getToolState, setToolState } from "../utils/toolsApi";
+import { buildSandboxDoc, fetchTool, fetchToolContext, getToolState, setToolState } from "../utils/toolsApi";
 import { recordRecentTool } from "../utils/recentTools";
 
 export default function ToolPlay({ theme }) {
@@ -72,6 +72,7 @@ export default function ToolPlay({ theme }) {
         user: { id: user.id || 0, name, group: user?.group_detail?.name || "" },
         tool: { id: Number(id), title: tool?.title || "" },
         config: tool?.config || {},
+        capabilities: ["state", "context"],
         theme: isDark ? "dark" : "light",
         design,
         locale: "uz",
@@ -126,6 +127,19 @@ export default function ToolPlay({ theme }) {
           reply("og:state:ok", { key: msg.key });
         } catch {
           reply("og:state:error", { key: msg.key });
+        }
+        return;
+      }
+
+      if (msg.type === "og:context:get") {
+        try {
+          const context = await fetchToolContext();
+          reply("og:context", { ok: true, v: 1, context });
+        } catch (err) {
+          reply("og:context:error", {
+            ok: false,
+            code: err?.status === 403 ? "not_allowed" : "error",
+          });
         }
       }
     };

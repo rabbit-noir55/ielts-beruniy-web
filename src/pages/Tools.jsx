@@ -12,11 +12,22 @@ import {
   faXmark,
   faArrowRight,
   faSpinner,
+  faChartLine,
 } from "@fortawesome/free-solid-svg-icons";
 import { fetchTools } from "../utils/toolsApi";
+import { isRoundUpGroup } from "../utils/api";
 import { deviceType } from "../utils/device";
 
 const BUILTIN_TOOLS = [
+  {
+    key: "boost",
+    to: "/tools/boost",
+    title: "Band Booster",
+    desc: "Natijalaringizni tahlil qiling, zaif joylarni toping va AI reja oling.",
+    icon: faChartLine,
+    color: "from-indigo-500 to-violet-600",
+    hideForRoundUp: true,
+  },
   {
     key: "band",
     to: "/tools/band",
@@ -185,7 +196,10 @@ export default function Tools({ theme = "dark" }) {
   }, []);
 
   const tools = useMemo(() => {
-    const builtins = BUILTIN_TOOLS.map((t) => ({
+    const hideBoost = isRoundUpGroup();
+    const builtins = BUILTIN_TOOLS
+      .filter((t) => !(t.hideForRoundUp && hideBoost))
+      .map((t) => ({
       key: `builtin-${t.key}`,
       to: t.to,
       title: t.title,

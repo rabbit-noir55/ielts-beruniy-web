@@ -143,3 +143,13 @@
 
 - `/attendance` (o'quvchi tarixi) hozircha yo'q — kerak bo'lsa appga qo'shiladi
 - Bot hozircha faqat Mini App'da saytni ochadi
+
+### 2026-11-22 — Band Booster (frontend)
+
+- [x] `BandBooster` sahifasi: target/profil, 4 skill kartasi, zaif nuqtalar,
+      Reading/Listening diagnostikasi, AI haftalik reja va task progress
+- [x] `/tools/boost` route + Tools kartasi (`hideForRoundUp`) + RequireGroup `boost`
+- [x] `boostApi.js`, `ToolPlay` `og:context:get` bridge, recentTools/icon
+- [x] Playwright: IELTS o'quvchi (desktop/mobile), plan/task/diagnostika, Round Up lock —
+      overflow yo'q
+- [x] lint 0 error, build OK
