@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   BarChart3,
@@ -500,6 +501,14 @@ export default function BandBooster({ theme = "light" }) {
               </div>
             );
           })}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+          <span className={muted}>
+            Writing/Speaking rubrika bo‘yicha tahlil:
+          </span>
+          <Link to="/tools/ai" className="font-bold text-[var(--accent)] underline">
+            AI tekshiruvchi
+          </Link>
         </div>
       </div>
 
