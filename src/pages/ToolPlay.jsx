@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faExpand, faCompress, faSpinner } from "@fortawesome/free-solid-svg-icons";
 import { getUser } from "../utils/api";
-import { buildSandboxDoc, fetchTool, fetchToolContext, getToolState, setToolState } from "../utils/toolsApi";
+import { buildSandboxDoc, fetchTool, fetchToolContext, getToolState, runToolAi, setToolState } from "../utils/toolsApi";
 import { recordRecentTool } from "../utils/recentTools";
 
 export default function ToolPlay({ theme }) {
@@ -72,7 +72,11 @@ export default function ToolPlay({ theme }) {
         user: { id: user.id || 0, name, group: user?.group_detail?.name || "" },
         tool: { id: Number(id), title: tool?.title || "" },
         config: tool?.config || {},
-        capabilities: ["state", "context"],
+        capabilities: ["state", "context", "ai"],
+        ai: {
+          tiers: ["fast", "balanced", "smart"],
+          default_tier: tool?.config?.ai_tier || "balanced",
+        },
         theme: isDark ? "dark" : "light",
         design,
         locale: "uz",
@@ -139,6 +143,37 @@ export default function ToolPlay({ theme }) {
           reply("og:context:error", {
             ok: false,
             code: err?.status === 403 ? "not_allowed" : "error",
+          });
+        }
+        return;
+      }
+
+      if (msg.type === "og:ai:request") {
+        const prompt = typeof msg.prompt === "string" ? msg.prompt : "";
+        if (!prompt.trim() || prompt.length > 12000) {
+          reply("og:ai:error", { ok: false, code: "bad_request" });
+          return;
+        }
+        try {
+          const result = await runToolAi({
+            tool_id: Number(id),
+            tier: msg.tier || tool?.config?.ai_tier || "balanced",
+            prompt,
+            schema: msg.schema && typeof msg.schema === "object" ? msg.schema : undefined,
+            max_tokens: msg.max_tokens,
+          });
+          reply("og:ai:result", {
+            ok: true,
+            data: result?.data ?? null,
+            text: result?.text || "",
+            tier: result?.tier || "",
+            model: result?.model || "",
+          });
+        } catch (err) {
+          reply("og:ai:error", {
+            ok: false,
+            code: err?.data?.code || (err?.status === 429 ? "quota" : "error"),
+            detail: err?.message || "AI xatosi.",
           });
         }
       }

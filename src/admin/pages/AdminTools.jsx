@@ -55,6 +55,7 @@ export default function AdminTools({ isDark }) {
       is_active: true,
       order: tools.length,
       device_type: "both",
+      ai_tier: "balanced",
       fileName: "",
     });
   }
@@ -71,6 +72,7 @@ export default function AdminTools({ isDark }) {
         is_active: d.is_active,
         order: d.order,
         device_type: d.device_type || "both",
+        ai_tier: d.config?.ai_tier || "balanced",
         fileName: "",
       });
     } catch (e) {
@@ -101,6 +103,7 @@ export default function AdminTools({ isDark }) {
         is_active: form.is_active,
         order: form.order,
         device_type: form.device_type,
+        config: { ai_tier: form.ai_tier || "balanced" },
       });
       setForm(null);
       await load();
@@ -286,6 +289,17 @@ export default function AdminTools({ isDark }) {
                 <option value="both">Barcha qurilmalar</option>
                 <option value="desktop">Faqat kompyuter</option>
                 <option value="mobile">Faqat mobil</option>
+              </select>
+            </Field>
+            <Field isDark={isDark} label="AI darajasi" hint="Tool uchun ruxsat etilgan maksimal tier">
+              <select
+                value={form.ai_tier || "balanced"}
+                onChange={(e) => setForm((f) => ({ ...f, ai_tier: e.target.value }))}
+                className={inputCls(isDark)}
+              >
+                <option value="fast">Fast — tez, arzon</option>
+                <option value="balanced">Balanced — o‘rta</option>
+                <option value="smart">Smart — kuchli, sekinroq</option>
               </select>
             </Field>
             <Field isDark={isDark} label="HTML kod">

@@ -25,6 +25,7 @@ const MODEL_DEFAULTS = {
   name: "",
   model_id: "",
   features: ["*"],
+  tier: "balanced",
   priority: 100,
   enabled: true,
   max_tokens: 8192,
@@ -700,6 +701,17 @@ export default function AdminAI({ isDark }) {
                 className={inputCls(isDark)}
                 placeholder="llama-3.3-70b-versatile"
               />
+            </Field>
+            <Field isDark={isDark} label="Model darajasi">
+              <select
+                value={modelForm.tier || "balanced"}
+                onChange={(e) => setModelForm((f) => ({ ...f, tier: e.target.value }))}
+                className={inputCls(isDark)}
+              >
+                <option value="fast">Fast — tez, arzon</option>
+                <option value="balanced">Balanced — o‘rta</option>
+                <option value="smart">Smart — kuchli, sekinroq</option>
+              </select>
             </Field>
             <Field isDark={isDark} label="Qaysi bo'limlarda">
               <div className="flex flex-wrap gap-2">

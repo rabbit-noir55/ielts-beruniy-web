@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { loadResult } from "../utils/ieltsBand";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleCheck, faCircleXmark } from "@fortawesome/free-solid-svg-icons";
@@ -17,6 +17,23 @@ function skillColor(band) {
   if (band >= 7) return "text-green-600 dark:text-green-400";
   if (band >= 5.5) return "text-amber-600 dark:text-amber-400";
   return "text-red-600 dark:text-red-400";
+}
+
+function flattenDetails(partDetails) {
+  if (!partDetails) return {};
+  const flat = {};
+  Object.entries(partDetails).forEach(([partKey, part]) => {
+    const questions =
+      part && typeof part === "object" && part.questions
+        ? part.questions
+        : part;
+    Object.entries(questions || {}).forEach(([qid, row]) => {
+      if (row && typeof row === "object" && typeof row.isCorrect === "boolean") {
+        flat[qid] = { ...row, part: partKey };
+      }
+    });
+  });
+  return flat;
 }
 
 function QuestionDetails({ partDetails }) {
@@ -87,19 +104,11 @@ function QuestionDetails({ partDetails }) {
 }
 
 function SkillCard({ title, raw, band, partDetails, isDark }) {
-  const hasDetails = partDetails && Object.keys(partDetails).length > 0;
-  const allQids = hasDetails
-    ? Object.values(partDetails)
-        .flatMap((part) => Object.keys(part))
-        .filter((v, i, a) => a.indexOf(v) === i)
-        .sort((a, b) => Number(a) - Number(b))
-    : [];
+  const flatDetails = flattenDetails(partDetails);
+  const hasDetails = Object.keys(flatDetails).length > 0;
+  const allQids = Object.keys(flatDetails);
   const totalQ = allQids.length;
-  const correctQ = hasDetails
-    ? Object.values(partDetails).flatMap((part) =>
-        Object.values(part).filter((r) => r.isCorrect),
-      ).length
-    : 0;
+  const correctQ = Object.values(flatDetails).filter((r) => r.isCorrect).length;
 
   return (
     <div
@@ -120,7 +129,15 @@ function SkillCard({ title, raw, band, partDetails, isDark }) {
         <span className={`font-bold ${skillColor(band)}`}>{band}</span>
       </div>
       {hasDetails && (
-        <QuestionDetails partDetails={partDetails} />
+        <>
+          <QuestionDetails partDetails={flatDetails} />
+          <Link
+            to="/tools/boost"
+            className="mt-3 inline-flex min-h-9 items-center rounded-full bg-[var(--accent)] px-4 text-xs font-bold text-[var(--accent-contrast)]"
+          >
+            Band Booster'da chuqur tahlil
+          </Link>
+        </>
       )}
     </div>
   );

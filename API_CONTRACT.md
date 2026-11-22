@@ -241,3 +241,17 @@ Sahifa `/tools/boost` (`src/pages/BandBooster.jsx`), Tools cardida
 `hideForRoundUp`; `RequireGroup type="boost"` Round Up va ustozlarni bloklaydi.
 `ToolPlay.jsx` `og:init.capabilities = ["state","context"]` va
 `og:context:get` → `og:context` (read-only). AI feature: `study_plan`.
+
+---
+
+## 9. Band Booster 2.0 / tool AI
+
+- Reading/Listening `submitResultSafe` endi `answers` yuboradi (source, duration,
+  savol `type/prompt/options/userAns/correctAns/isCorrect`).
+- `src/utils/questionTypes.js` — UI type → canonical type.
+- Band Booster «Xatolarim»: attempts, xato savollar, to'g'ri javob, AI coach
+  (headline/patterns/lost_control/next_actions), eski local natijalarni sync.
+- `boostApi.js`: attempts, attempt, coach, sync.
+- Tool AI: `runToolAi` (`/tools/ai/`), `og:init.capabilities` includes `ai`;
+  `ToolPlay` `og:ai:request` → `og:ai:result/error`; tier limits.
+- Admin: model `tier`, tool `ai_tier`, usage tier/tool.

@@ -153,3 +153,14 @@
 - [x] Playwright: IELTS o'quvchi (desktop/mobile), plan/task/diagnostika, Round Up lock —
       overflow yo'q
 - [x] lint 0 error, build OK
+
+### 2026-11-22 — Band Booster 2.0 (frontend)
+
+- [x] Reading/Listening `answers` payload + duration + savol metadata; local
+      `details` deep merge; `questionTypes.js`
+- [x] Band Booster «Xatolarim»: attempts, klasterlar, savol review, to'g'ri javob,
+      AI coach report, eski natijalarni sync
+- [x] Diagnostika natijasida xato savollar va to'g'ri javoblar
+- [x] TestResults nested details fix + Band Booster havolasi
+- [x] ToolPlay `og:ai` bridge, AdminTools AI darajasi, AdminAI model tier
+- [x] Playwright: mistakes/coach desktop+mobile, overflow yo'q; lint 0 error, build OK

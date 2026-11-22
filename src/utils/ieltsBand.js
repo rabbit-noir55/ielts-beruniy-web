@@ -73,7 +73,11 @@ export function saveResult({ series, testNum, listening, reading, writing, writi
     result.reading = { raw: reading.raw, band: reading.band };
   }
   if (details != null) {
-    result.details = { ...result.details, ...details };
+    const merged = { ...(result.details || {}) };
+    Object.entries(details).forEach(([skill, parts]) => {
+      merged[skill] = { ...(merged[skill] || {}), ...(parts || {}) };
+    });
+    result.details = merged;
   }
   if (writing != null) result.writing = { band: writing };
   if (writingTask != null) {

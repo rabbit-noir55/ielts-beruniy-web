@@ -16,12 +16,18 @@ import {
 } from "lucide-react";
 import {
   fetchBoost,
+  fetchBoostAttempt,
+  fetchBoostAttempts,
   generateBoostPlan,
+  generateCoachReport,
   saveBoostProfile,
   startBoostDiagnostic,
   submitBoostDiagnostic,
+  syncLocalBoostResults,
   toggleBoostTask,
 } from "../utils/boostApi";
+import { loadAllResults } from "../utils/ieltsBand";
+import { questionTypeLabel } from "../utils/questionTypes";
 
 const SKILLS = [
   { key: "listening", label: "Listening", icon: Headphones, color: "text-sky-500" },
@@ -92,13 +98,22 @@ export default function BandBooster({ theme = "light" }) {
   const [focus, setFocus] = useState([]);
   const [diag, setDiag] = useState(null);
   const [openWeeks, setOpenWeeks] = useState({});
+  const [attempts, setAttempts] = useState([]);
+  const [attempt, setAttempt] = useState(null);
+  const [attemptBusy, setAttemptBusy] = useState(false);
+  const [coachBusy, setCoachBusy] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   const load = async () => {
     setLoading(true);
     setError("");
     try {
-      const snapshot = await fetchBoost();
+      const [snapshot, attemptsResult] = await Promise.all([
+        fetchBoost(),
+        fetchBoostAttempts().catch(() => ({ attempts: [] })),
+      ]);
       setData(snapshot);
+      setAttempts(attemptsResult.attempts || []);
       const profile = snapshot.profile || {};
       setTarget(profile.target_band ?? "");
       setExamDate(profile.exam_date || "");
@@ -233,6 +248,97 @@ export default function BandBooster({ theme = "light" }) {
       }));
     } catch (err) {
       setError(err.message || "Vazifani saqlab bo'lmadi.");
+    }
+  };
+
+  const openAttempt = async (item) => {
+    setAttemptBusy(true);
+    setError("");
+    try {
+      const result = await fetchBoostAttempt(
+        item.skill, item.series_id, item.test_num
+      );
+      setAttempt(result);
+    } catch (err) {
+      setError(err.message || "Attempt tahlilini yuklab bo'lmadi.");
+    } finally {
+      setAttemptBusy(false);
+    }
+  };
+
+  const runCoach = async () => {
+    if (!attempt) return;
+    setCoachBusy(true);
+    setError("");
+    try {
+      const result = await generateCoachReport({
+        skill: attempt.skill,
+        series: attempt.series_id,
+        test: attempt.test_num,
+      });
+      setAttempt((prev) => ({
+        ...prev,
+        report: result.report,
+        report_generated_at: result.generated_at,
+      }));
+    } catch (err) {
+      setError(err.message || "AI tahlil yaratilmadi.");
+    } finally {
+      setCoachBusy(false);
+    }
+  };
+
+  const syncLocal = async () => {
+    setSyncing(true);
+    setError("");
+    try {
+      const items = [];
+      loadAllResults().forEach((result) => {
+        ["reading", "listening"].forEach((skill) => {
+          const parts = result.details?.[skill] || {};
+          Object.entries(parts).forEach(([partKey, rows]) => {
+            const partNum = Number(String(partKey).replace("part", ""));
+            const questions = Object.entries(rows || {})
+              .map(([qid, row]) => ({
+                qid: String(qid),
+                number: Number(qid),
+                type: row?.type || "unknown",
+                prompt: row?.prompt || "",
+                context: row?.context || "",
+                options: row?.options || [],
+                userAns: row?.userAns || "",
+                correctAns: String(row?.correctAns ?? ""),
+                isCorrect: Boolean(row?.isCorrect),
+              }))
+              .filter((item) => item.number > 0);
+            if (questions.length) {
+              items.push({
+                skill,
+                series_id: result.series,
+                test_num: result.testNum,
+                part_num: partNum,
+                answers: {
+                  v: 1,
+                  source: "unknown",
+                  duration_seconds: 0,
+                  part: partNum,
+                  questions,
+                },
+              });
+            }
+          });
+        });
+      });
+      if (!items.length) {
+        setError("Brauzerda yuboriladigan eski natija topilmadi.");
+        return;
+      }
+      await syncLocalBoostResults(items.slice(0, 50));
+      await load();
+    } catch (err) {
+      setError(err.message || "Eski natijalarni yuborib bo'lmadi.");
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -472,7 +578,7 @@ export default function BandBooster({ theme = "light" }) {
                 {Object.entries(diag.result.by_type || {}).map(([type, stats]) => (
                   <div key={type}>
                     <div className="flex justify-between text-[11px] font-semibold">
-                      <span>{type}</span>
+                      <span>{questionTypeLabel(type)}</span>
                       <span>{stats.percent}%</span>
                     </div>
                     <div className={`mt-1 h-1.5 overflow-hidden rounded-full ${isDark ? "bg-white/10" : "bg-black/10"}`}>
@@ -484,6 +590,24 @@ export default function BandBooster({ theme = "light" }) {
                   </div>
                 ))}
               </div>
+              {(diag.result.wrong || []).length > 0 && (
+                <div className="mt-3 space-y-1.5">
+                  {(diag.result.wrong || []).map((item) => (
+                    <div key={item.number} className="rounded-lg border border-red-500/20 bg-red-500/[0.03] p-2 text-[11px]">
+                      <div className="font-bold">
+                        #{item.number} · {questionTypeLabel(item.type)}
+                      </div>
+                      {item.prompt && <div className="opacity-70">{item.prompt}</div>}
+                      <div className="mt-1 flex flex-wrap gap-x-3">
+                        <span>Siz: <b>{Array.isArray(item.user) ? item.user.join(", ") : item.user || "—"}</b></span>
+                        <span className="text-emerald-600 dark:text-emerald-400">
+                          To'g'ri: <b>{Array.isArray(item.correct) ? item.correct.join(", ") : item.correct || "—"}</b>
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => setDiag(null)}
@@ -580,6 +704,240 @@ export default function BandBooster({ theme = "light" }) {
           )}
         </Card>
       </div>
+
+      <Card isDark={isDark}>
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+          <SectionTitle
+            icon={TrendingUp}
+            title="Xatolarim"
+            desc="Har bir noto'g'ri savol, sababi va tuzatish mashqi."
+          />
+          <button
+            type="button"
+            onClick={syncLocal}
+            disabled={syncing}
+            className="inline-flex min-h-9 items-center rounded-full border border-black/15 px-3 text-[11px] font-bold opacity-70 disabled:opacity-40 dark:border-white/15"
+          >
+            {syncing ? "Yuborilmoqda…" : "Eski natijalarni yuborish"}
+          </button>
+        </div>
+
+        {!attempts.length ? (
+          <p className={`text-sm ${muted}`}>
+            Hozircha natija yo'q. Mock ishlagach, bu yerda savol darajasidagi
+            tahlil paydo bo'ladi.
+          </p>
+        ) : (
+          <div className="grid gap-3 lg:grid-cols-[220px_minmax(0,1fr)]">
+            <div className="space-y-1.5">
+              {attempts.map((item) => {
+                const active = attempt?.key === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => openAttempt(item)}
+                    disabled={attemptBusy}
+                    className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 text-left transition ${
+                      active
+                        ? "border-[var(--accent)] bg-[var(--accent)]/10"
+                        : isDark
+                          ? "border-white/10 hover:bg-white/5"
+                          : "border-black/[0.08] hover:bg-black/[0.03]"
+                    }`}
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-xs font-bold">
+                        {item.skill_label} · {item.series_id}/{item.test_num}
+                      </span>
+                      <span className={`block text-[10px] ${muted}`}>
+                        {item.band != null ? `Band ${bandText(item.band)}` : "Band —"}
+                        {item.has_details
+                          ? ` · ${item.wrong_count}/${item.total} xato`
+                          : " · batafsil yo'q"}
+                      </span>
+                    </span>
+                    {item.has_details && item.wrong_count > 0 && (
+                      <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-500">
+                        {item.wrong_count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className={`min-w-0 rounded-xl border p-3 ${isDark ? "border-white/10" : "border-black/[0.08]"}`}>
+              {attemptBusy && !attempt ? (
+                <div className="flex items-center gap-2 text-sm">
+                  <Loader2 size={15} className="animate-spin" /> Yuklanmoqda…
+                </div>
+              ) : !attempt ? (
+                <p className={`text-sm ${muted}`}>
+                  Tahlil uchun chapdan bitta testni tanlang.
+                </p>
+              ) : !attempt.has_details ? (
+                <div>
+                  <div className="text-sm font-bold">
+                    {attempt.skill_label} · {attempt.series_id}/{attempt.test_num}
+                  </div>
+                  <p className={`mt-1 text-xs ${muted}`}>
+                    Bu test uchun savol darajasidagi ma'lumot saqlanmagan.
+                    Keyingi mockdan boshlab har bir xato shu yerda ko'rinadi.
+                  </p>
+                  {attempt.band != null && (
+                    <div className="mt-2 text-xs font-bold">
+                      Band: {bandText(attempt.band)}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <span className="text-sm font-extrabold">
+                      {attempt.skill_label} · {attempt.series_id}/{attempt.test_num}
+                    </span>
+                    <span className={`text-xs ${muted}`}>
+                      {attempt.summary.correct}/{attempt.summary.total} to'g'ri ·{" "}
+                      {attempt.summary.accuracy}%
+                    </span>
+                    {attempt.band != null && (
+                      <span className="text-xs font-bold text-[var(--accent)]">
+                        Band {bandText(attempt.band)}
+                      </span>
+                    )}
+                  </div>
+
+                  {attempt.summary.clusters?.length > 0 && (
+                    <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-600 dark:text-amber-400">
+                      {attempt.summary.clusters.map((cluster, index) => (
+                        <div key={index}>
+                          {cluster.from}–{cluster.to}: ketma-ket {cluster.count} xato
+                          — shu yerda nazorat yo'qolgan.
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {Object.entries(attempt.summary.by_type || {}).map(([type, stats]) => (
+                      <div key={type}>
+                        <div className="flex justify-between text-[10px] font-semibold">
+                          <span>{questionTypeLabel(type)}</span>
+                          <span>{stats.percent}%</span>
+                        </div>
+                        <div className={`mt-1 h-1.5 overflow-hidden rounded-full ${isDark ? "bg-white/10" : "bg-black/10"}`}>
+                          <div
+                            className="h-full rounded-full bg-[var(--accent)]"
+                            style={{ width: `${stats.percent}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {attempt.report ? (
+                    <div className="space-y-2 rounded-xl border border-[var(--accent)]/20 bg-[var(--accent)]/5 p-3">
+                      <div className="text-sm font-extrabold">
+                        {attempt.report.headline}
+                      </div>
+                      <p className="text-xs leading-relaxed opacity-70">
+                        {attempt.report.verdict}
+                      </p>
+                      {(attempt.report.patterns || []).map((pattern, index) => (
+                        <div key={index} className="rounded-lg bg-black/[0.03] p-2 dark:bg-white/[0.04]">
+                          <div className="text-[11px] font-bold">{pattern.title}</div>
+                          <div className="text-[11px] opacity-60">{pattern.evidence}</div>
+                          <div className="mt-0.5 text-[11px]">{pattern.advice}</div>
+                        </div>
+                      ))}
+                      {(attempt.report.lost_control || []).map((item, index) => (
+                        <div key={index} className="text-[11px] text-amber-600 dark:text-amber-400">
+                          {item.from && `${item.from}–${item.to}: `}
+                          {item.reason}
+                        </div>
+                      ))}
+                      {(attempt.report.next_actions || []).length > 0 && (
+                        <div>
+                          <div className="text-[11px] font-bold">Keyingi mashqlar</div>
+                          <ul className="mt-1 space-y-1 text-[11px] opacity-70">
+                            {attempt.report.next_actions.map((action, index) => (
+                              <li key={index}>
+                                • {action.title} — {action.how}
+                                {action.minutes ? ` (${action.minutes} daq.)` : ""}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={runCoach}
+                      disabled={coachBusy}
+                      className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-4 text-xs font-bold text-[var(--accent-contrast)] disabled:opacity-50"
+                    >
+                      {coachBusy ? (
+                        <><Loader2 size={13} className="animate-spin" /> AI tahlil qilmoqda…</>
+                      ) : (
+                        <><Sparkles size={13} /> AI chuqur tahlil</>
+                      )}
+                    </button>
+                  )}
+
+                  <div className="space-y-2">
+                    {attempt.wrong.map((question) => {
+                      const aiMistake = (attempt.report?.mistakes || []).find(
+                        (item) => String(item.qid) === String(question.qid)
+                      );
+                      return (
+                        <div
+                          key={question.qid}
+                          className="rounded-xl border border-red-500/20 bg-red-500/[0.03] p-2.5"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                            <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-red-500">
+                              #{question.number}
+                            </span>
+                            <span className="opacity-55">
+                              {questionTypeLabel(question.type)}
+                            </span>
+                            {question.part && (
+                              <span className="opacity-40">· Part {question.part}</span>
+                            )}
+                          </div>
+                          {question.prompt && (
+                            <p className="mt-1 text-[11px] leading-relaxed">
+                              {question.prompt}
+                            </p>
+                          )}
+                          <div className="mt-1.5 grid gap-1 text-[11px] sm:grid-cols-2">
+                            <div className="rounded-md bg-black/[0.03] px-2 py-1 dark:bg-white/[0.04]">
+                              Sizning javob:{" "}
+                              <b>{question.userAns || "—"}</b>
+                            </div>
+                            <div className="rounded-md bg-emerald-500/10 px-2 py-1 text-emerald-600 dark:text-emerald-400">
+                              To'g'ri javob: <b>{question.correctAns || "—"}</b>
+                            </div>
+                          </div>
+                          {aiMistake && (
+                            <div className="mt-1.5 text-[11px] leading-relaxed">
+                              <span className="font-bold">{aiMistake.category}:</span>{" "}
+                              {aiMistake.why}
+                              <div className="opacity-65">Tuzatish: {aiMistake.fix}</div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </Card>
 
       <Card isDark={isDark}>
         <SectionTitle

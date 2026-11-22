@@ -27,6 +27,11 @@ export function fetchToolContext() {
   return request("/tools/context/");
 }
 
+/** Tool sandbox uchun AI chaqiruvi (tier backendda tekshiriladi). */
+export function runToolAi(payload) {
+  return request("/tools/ai/", { method: "POST", body: payload });
+}
+
 export function rateGame(gameId, starred) {
   return request(`/games/${gameId}/rating/`, {
     method: "POST",

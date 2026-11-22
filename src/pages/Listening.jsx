@@ -13,6 +13,7 @@ import ListeningTranscriptPanel from "../components/ListeningTranscriptPanel";
 import ListeningQuestionsPanel from "../components/ListeningQuestionsPanel";
 import ListeningResultsModal from "../components/ListeningResultsModal";
 import { fetchCambridgeBook, fetchOurMock, getPreviewToken } from "../utils/ourMockApi";
+import { questionMeta } from "../utils/questionTypes";
 import {
   parseAnswers,
   splitAlternatives,
@@ -32,6 +33,16 @@ const IELTSListening = ({ theme, isOurMockRoute }) => {
   const navigate = useNavigate();
   const isDark = theme === "dark";
   const isOurMock = isOurMockRoute === true;
+  const partStartedAtRef = useRef(0);
+  const mockSourceRef = useRef("unknown");
+
+  useEffect(() => {
+    partStartedAtRef.current = Date.now();
+    const requested = searchParams.get("source");
+    mockSourceRef.current = isOurMock
+      ? requested === "cambridge" ? "cambridge" : "our"
+      : "cambridge";
+  }, [series, testNum, partNum, isOurMock, searchParams]);
 
   // DOM refs
   const audioRef = useRef(null);
@@ -253,6 +264,25 @@ const IELTSListening = ({ theme, isOurMockRoute }) => {
     () => currentPart?.question?.test_question || [],
     [currentPart],
   );
+  const qidTypeMeta = useMemo(() => {
+    const map = {};
+    (questions || []).forEach((q) => {
+      const meta = questionMeta(q);
+      const start = Number(q.start);
+      const end = Number(q.end);
+      if (Number.isFinite(start) && Number.isFinite(end) && end >= start) {
+        for (let i = start; i <= end; i += 1) map[String(i)] = meta;
+      }
+      (q.body?.items || []).forEach((item) => {
+        const qid = item?.question_num || item?.qid;
+        if (qid) map[String(qid)] = meta;
+      });
+      (q.body_smart?.item_qids || []).forEach((qid) => {
+        if (qid) map[String(qid)] = meta;
+      });
+    });
+    return map;
+  }, [questions]);
   const textData = useMemo(
     () => currentPart?.text?.test_text || currentPart?.text || {},
     [currentPart],
@@ -1040,10 +1070,15 @@ const IELTSListening = ({ theme, isOurMockRoute }) => {
     if (total > 0) {
       const partDetails = {};
       Object.keys(newScores).forEach((qid) => {
+        const meta = qidTypeMeta[String(qid)] || {};
         partDetails[qid] = {
           userAns: String(userAnswers[qid] ?? "").trim() || "No answer",
           correctAns: getCorrectAnswer(qid),
           isCorrect: newScores[qid] === true,
+          type: meta.type || "unknown",
+          prompt: meta.prompt || "",
+          context: meta.context || "",
+          options: meta.options || [],
         };
       });
       // Avval details ni saqlash, keyin cumulative hisoblash
@@ -1067,6 +1102,32 @@ const IELTSListening = ({ theme, isOurMockRoute }) => {
         raw_score: cumRaw,
         total_questions: 40,
         band: listeningBand(cumRaw),
+        answers: {
+          v: 1,
+          source: mockSourceRef.current,
+          duration_seconds: Math.max(
+            0,
+            Math.round((Date.now() - partStartedAtRef.current) / 1000)
+          ),
+          part: parseInt(partNum),
+          questions: Object.keys(newScores)
+            .filter((qid) => Number(qid) > 0)
+            .map((qid) => {
+              const meta = qidTypeMeta[String(qid)] || {};
+              return {
+                qid: String(qid),
+                number: Number(qid),
+                type: meta.type || "unknown",
+                prompt: meta.prompt || "",
+                context: meta.context || "",
+                options: meta.options || [],
+                userAns:
+                  String(userAnswers[qid] ?? "").trim() || "No answer",
+                correctAns: String(getCorrectAnswer(qid) ?? ""),
+                isCorrect: newScores[qid] === true,
+              };
+            }),
+        },
       });
     }
 

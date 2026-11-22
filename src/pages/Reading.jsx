@@ -9,6 +9,7 @@ import ListeningNoteEditor from "../components/ListeningNoteEditor";
 import ListeningHighlightPopup from "../components/ListeningHighlightPopup";
 import ListeningResultsModal from "../components/ListeningResultsModal";
 import { fetchCambridgeBook, fetchOurMock, getPreviewToken } from "../utils/ourMockApi";
+import { questionMeta } from "../utils/questionTypes";
 import ReadingPassagePanel from "../components/ReadingPassagePanel";
 import ReadingQuestionsPanel from "../components/ReadingQuestionsPanel";
 import ReadingControlPanel from "../components/ReadingControlPanel";
@@ -50,6 +51,8 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
   const mainRef = useRef(null); // YANGI: ikki panelni o'rab turuvchi konteyner (resize hisoblash uchun)
   const dragHandleRef = useRef(null); // YANGI: suzib yuruvchi boshqaruv paneli tutqichi
   const skimAnimRef = useRef(null); // YANGI: skimming requestAnimationFrame ID
+  const partStartedAtRef = useRef(0);
+  const mockSourceRef = useRef("unknown");
 
   const getStoredAnswers = (key) => {
     if (typeof window === "undefined") return {};
@@ -100,6 +103,14 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
   const [normalTimerRunning, setNormalTimerRunning] = useState(false);
   const [visitedQuestions, setVisitedQuestions] = useState(new Set());
   const isOurMock = isOurMockRoute === true;
+
+  useEffect(() => {
+    partStartedAtRef.current = Date.now();
+    const requested = searchParams.get("source");
+    mockSourceRef.current = isOurMock
+      ? requested === "cambridge" ? "cambridge" : "our"
+      : "cambridge";
+  }, [series, testNum, partNum, isOurMock, searchParams]);
   const [completedParts, setCompletedParts] = useState(() => {
     try {
       const stored = localStorage.getItem(`mock_completed_parts_${series}_${testNum}`);
@@ -309,13 +320,16 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
   const questionDescriptors = useMemo(() => {
     const list = [];
     (questions || []).forEach((q) => {
+      const pushEntry = (entry) => {
+        list[list.length] = { ...entry, ...questionMeta(q) };
+      };
       switch (q.type) {
         case "option-abc":
         case "mcq": {
           const items = q.body_smart?.items || q.body?.items || [];
           const start = q.start || 0;
           items.forEach((_, idx) =>
-            list.push({ qid: String(start + idx), mode: "exact" }),
+            pushEntry({ qid: String(start + idx), mode: "exact" }),
           );
           break;
         }
@@ -326,7 +340,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
             Array.from({ length: q.end - q.start + 1 }, (_, i) =>
               String(q.start + i),
             );
-          qids.forEach((qid) => list.push({ qid, mode: "checkbox", groupId }));
+          qids.forEach((qid) => pushEntry({ qid, mode: "checkbox", groupId }));
           break;
         }
         case "select-given-list":
@@ -340,7 +354,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
           let running = q.start;
           items.forEach((item) => {
             if (item === "↓") return; // strelka — savol emas
-            list.push({ qid: String(running), mode: "exact" });
+            pushEntry({ qid: String(running), mode: "exact" });
             running++;
           });
           break;
@@ -351,7 +365,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
           // raqamlaydi — `item_qids`ga umuman qaramaydi.
           const items = q.body?.items || [];
           items.forEach((_, idx) => {
-            list.push({ qid: String(q.start + idx), mode: "exact-lower" });
+            pushEntry({ qid: String(q.start + idx), mode: "exact-lower" });
           });
           break;
         }
@@ -375,7 +389,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
             total = raw.length;
           }
           for (let i = 0; i < total; i++) {
-            list.push({ qid: String(q.start + i), mode: "text-alt" });
+            pushEntry({ qid: String(q.start + i), mode: "text-alt" });
           }
           break;
         }
@@ -384,7 +398,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
         case "tf-yn": {
           const items = q.body?.items || [];
           items.forEach((_, idx) =>
-            list.push({ qid: String(q.start + idx), mode: "exact" }),
+            pushEntry({ qid: String(q.start + idx), mode: "exact" }),
           );
           break;
         }
@@ -397,7 +411,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
             const isExample =
               it && typeof it === "object" && it.type === "example";
             if (isExample) return;
-            list.push({ qid: String(running), mode: "exact-lower" });
+            pushEntry({ qid: String(running), mode: "exact-lower" });
             running++;
           });
           break;
@@ -414,7 +428,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
             let found = false;
             while ((m = re.exec(text)) !== null) {
               found = true;
-              list.push({
+              pushEntry({
                 qid: String(m[1] ? m[1].trim() : running++),
                 mode: "exact",
               });
@@ -432,7 +446,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
         case "input-flowchart": {
           if (q.start && q.end) {
             for (let i = q.start; i <= q.end; i++) {
-              list.push({ qid: String(i), mode: "text-alt" });
+              pushEntry({ qid: String(i), mode: "text-alt" });
             }
           }
           break;
@@ -441,7 +455,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
           const items = q.body?.items || [];
           items.forEach((item) => {
             if (item.question_num) {
-              list.push({ qid: String(item.question_num), mode: "exact" });
+              pushEntry({ qid: String(item.question_num), mode: "exact" });
             }
           });
           break;
@@ -518,10 +532,17 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
     if (total > 0) {
       const partDetails = {};
       Object.keys(newScores).forEach((qid) => {
+        const descriptor = questionDescriptors.find(
+          (item) => String(item.qid) === String(qid)
+        );
         partDetails[qid] = {
           userAns: String(userAnswers[qid] ?? "").trim() || "No answer",
           correctAns: getCorrectAnswer(qid),
           isCorrect: newScores[qid] === true,
+          type: descriptor?.type || "unknown",
+          prompt: descriptor?.prompt || "",
+          context: descriptor?.context || "",
+          options: descriptor?.options || [],
         };
       });
       saveResult({
@@ -543,6 +564,32 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
         raw_score: cumRaw,
         total_questions: 40,
         band: readingBand(cumRaw),
+        answers: {
+          v: 1,
+          source: mockSourceRef.current,
+          duration_seconds: Math.max(
+            0,
+            Math.round((Date.now() - partStartedAtRef.current) / 1000)
+          ),
+          part: parseInt(partNum),
+          questions: questionDescriptors
+            .filter((item) => Number(item.qid) > 0)
+            .map((item) => {
+              const qid = String(item.qid);
+              return {
+                qid,
+                number: Number(qid),
+                type: item.type || "unknown",
+                prompt: item.prompt || "",
+                context: item.context || "",
+                options: item.options || [],
+                userAns:
+                  String(userAnswers[qid] ?? "").trim() || "No answer",
+                correctAns: String(getCorrectAnswer(qid) ?? ""),
+                isCorrect: newScores[qid] === true,
+              };
+            }),
+        },
       });
     }
 
