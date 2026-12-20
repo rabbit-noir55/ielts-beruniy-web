@@ -44,7 +44,6 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
 
   // DOM refs
   const passageRef = useRef(null);
-  const questionRefs = useRef({});
   const questionsContainerRef = useRef(null);
   const selectionTimeout = useRef(null);
   const noteTextareaRef = useRef(null);
@@ -328,8 +327,11 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
         case "mcq": {
           const items = q.body_smart?.items || q.body?.items || [];
           const start = q.start || 0;
-          items.forEach((_, idx) =>
-            pushEntry({ qid: String(start + idx), mode: "exact" }),
+          items.forEach((item, idx) =>
+            pushEntry({
+              qid: String(item?.question_num ?? start + idx),
+              mode: "exact",
+            }),
           );
           break;
         }
@@ -475,6 +477,13 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
     () => new Set(allQuestionIds),
     [allQuestionIds],
   );
+  const answerKeyByQid = useMemo(() => {
+    const map = {};
+    questionDescriptors.forEach((d) => {
+      map[String(d.qid)] = d.mode === "checkbox" ? String(d.groupId) : String(d.qid);
+    });
+    return map;
+  }, [questionDescriptors]);
 
   // ── Javoblar ───────────────────────────────────────────────────────────────
   const handleAnswerChange = useCallback(
@@ -485,26 +494,69 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
   // ─── checkAnswers — questionDescriptors'dan yagona hisoblash ───────────────
   const checkAnswers = useCallback(() => {
     const newScores = {};
+
+    // Checkbox (Choose TWO/THREE) guruhlari alohida baholanadi:
+    //  - "B" va "E" kabi alohida kalitlar — har bir raqam bitta harfga;
+    //  - "B|C" kabi takrorlangan kalitlar — har bir raqamga tartib bo'yicha
+    //    bitta harf (23→B, 24→C), barcha to'g'ri harflar tanlangan bo'lsa;
+    //  - bitta raqamli, lekin ikki javobli guruh — ikkala harf ham kerak.
+    const checkboxGroups = new Map();
     questionDescriptors.forEach((d) => {
-      if (d.mode === "checkbox") {
-        const groupAnswer = String(userAnswers[d.groupId] ?? "").trim();
-        const selectedSet = new Set(
-          groupAnswer
-            .split("|")
-            .map((s) => s.trim().toUpperCase())
-            .filter(Boolean),
-        );
-        const correctOptions = String(getCorrectAnswer(d.qid))
+      if (d.mode !== "checkbox") return;
+      const key = String(d.groupId);
+      if (!checkboxGroups.has(key)) checkboxGroups.set(key, []);
+      checkboxGroups.get(key).push(d);
+    });
+    checkboxGroups.forEach((entries, groupId) => {
+      const groupAnswer = String(userAnswers[groupId] ?? "").trim();
+      const selectedSet = new Set(
+        groupAnswer
           .split("|")
           .map((s) => s.trim().toUpperCase())
-          .filter(Boolean);
-        newScores[d.qid] = Boolean(
-          selectedSet.size > 0 &&
-          correctOptions.length > 0 &&
-          correctOptions.some((o) => selectedSet.has(o)),
-        );
+          .filter(Boolean),
+      );
+      const keys = entries.map((e) =>
+        String(getCorrectAnswer(e.qid) ?? "")
+          .split("|")
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean),
+      );
+      if (!keys.some((k) => k.length > 0)) {
+        entries.forEach((e) => {
+          newScores[String(e.qid)] = false;
+        });
         return;
       }
+      const firstKey = keys[0].join("|");
+      const allSame = keys.every((k) => k.join("|") === firstKey);
+      if (allSame && keys[0].length > 0) {
+        if (entries.length > 1 && keys[0].length === entries.length) {
+          entries.forEach((e, idx) => {
+            newScores[String(e.qid)] = selectedSet.has(keys[0][idx]);
+          });
+        } else if (keys[0].length > 1) {
+          const ok =
+            selectedSet.size === keys[0].length &&
+            keys[0].every((letter) => selectedSet.has(letter));
+          entries.forEach((e) => {
+            newScores[String(e.qid)] = ok;
+          });
+        } else {
+          entries.forEach((e) => {
+            newScores[String(e.qid)] = selectedSet.has(keys[0][0]);
+          });
+        }
+      } else {
+        entries.forEach((e, idx) => {
+          const expected = keys[idx] || [];
+          newScores[String(e.qid)] =
+            expected.length > 0 && expected.every((letter) => selectedSet.has(letter));
+        });
+      }
+    });
+
+    questionDescriptors.forEach((d) => {
+      if (d.mode === "checkbox") return;
       const userVal = String(userAnswers[d.qid] ?? "").trim();
       const correctRaw = String(getCorrectAnswer(d.qid) ?? "").trim();
       if (!userVal || !correctRaw) {
@@ -535,8 +587,10 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
         const descriptor = questionDescriptors.find(
           (item) => String(item.qid) === String(qid)
         );
+        const answerKey =
+          descriptor?.mode === "checkbox" ? String(descriptor.groupId) : String(qid);
         partDetails[qid] = {
-          userAns: String(userAnswers[qid] ?? "").trim() || "No answer",
+          userAns: String(userAnswers[answerKey] ?? "").trim() || "No answer",
           correctAns: getCorrectAnswer(qid),
           isCorrect: newScores[qid] === true,
           type: descriptor?.type || "unknown",
@@ -576,6 +630,8 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
             .filter((item) => Number(item.qid) > 0)
             .map((item) => {
               const qid = String(item.qid);
+              const answerKey =
+                item.mode === "checkbox" ? String(item.groupId) : qid;
               return {
                 qid,
                 number: Number(qid),
@@ -584,7 +640,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
                 context: item.context || "",
                 options: item.options || [],
                 userAns:
-                  String(userAnswers[qid] ?? "").trim() || "No answer",
+                  String(userAnswers[answerKey] ?? "").trim() || "No answer",
                 correctAns: String(getCorrectAnswer(qid) ?? ""),
                 isCorrect: newScores[qid] === true,
               };
@@ -647,13 +703,15 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
   }, [questionDescriptors, userAnswers, scores, getCorrectAnswer]);
 
   // ── Navigatsiya ────────────────────────────────────────────────────────────
+  const querySuffix = searchParams.toString() ? `?${searchParams.toString()}` : "";
   const goToPart = useCallback(
     (part) => {
       setShowModal(false);
       const prefix = isOurMock ? "mock" : "academic";
-      navigate(`/${prefix}/${series}/${testNum}/reading/${part}`);
+      const qs = searchParams.toString();
+      navigate(`/${prefix}/${series}/${testNum}/reading/${part}${qs ? `?${qs}` : ""}`);
     },
-    [navigate, series, testNum, isOurMock],
+    [navigate, series, testNum, isOurMock, searchParams],
   );
   const goToPrevPart = useCallback(() => {
     const p = parseInt(partNum, 10) - 1;
@@ -665,20 +723,41 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
   }, [partNum, goToPart]);
   const scrollToQuestion = useCallback((qid) => {
     setVisitedQuestions((prev) => new Set([...prev, qid]));
-    const el = questionRefs.current[qid];
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    const id = String(qid);
+    let target = document.querySelector(`main [data-qid="${id}"]`);
+    if (!target) {
+      target =
+        document.querySelector(`#select-list-${id}`) ||
+        document.querySelector(`#select-inline-${id}`) ||
+        document.querySelector(`#select-section-${id}`);
+    }
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
     }
     setTimeout(() => {
-      const input = document.querySelector(`input[data-qid="${qid}"]`);
-      if (input) {
-        input.focus({ behavior: "smooth" });
-        input.classList.add("ring-2", "ring-[var(--accent)]");
-        setTimeout(() => {
-          input.classList.remove("ring-2", "ring-[var(--accent)]");
-        }, 1500);
+      let focusEl = null;
+      if (target) {
+        if (target.matches?.("input, select")) focusEl = target;
+        else
+          focusEl = target.querySelector?.(
+            'input:not([disabled]), select:not([disabled]), [role="button"]',
+          );
       }
-    }, 300);
+      if (!focusEl) {
+        focusEl = document.querySelector(
+          `main input[data-qid="${id}"], #select-list-${id}, #select-inline-${id}`,
+        );
+      }
+      if (focusEl && typeof focusEl.focus === "function") {
+        focusEl.focus({ preventScroll: true });
+        if (focusEl.matches?.("input")) {
+          focusEl.classList.add("ring-2", "ring-[var(--accent)]");
+          setTimeout(() => {
+            focusEl.classList.remove("ring-2", "ring-[var(--accent)]");
+          }, 1500);
+        }
+      }
+    }, 350);
   }, []);
 
   // ── Suzib yuruvchi boshqaruv paneli — AudioPlayer.jsx bilan bir xil drag ────
@@ -1335,7 +1414,9 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
         <div className="hidden md:flex gap-2 overflow-x-auto max-w-md">
           {allQuestionIds.map((qid) => {
             const isVisited = visitedQuestions.has(qid);
-            const hasAnswer = userAnswers[qid] !== undefined && userAnswers[qid] !== "";
+            const answerKey = answerKeyByQid[qid] ?? qid;
+            const hasAnswer =
+              userAnswers[answerKey] !== undefined && userAnswers[answerKey] !== "";
             return (
               <button
                 key={qid}
@@ -1367,7 +1448,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
         <div className="flex gap-2">
           {isOurMock && completedParts.size >= MAX_PART ? (
             <button
-              onClick={() => navigate(`/results/${series}/${testNum}`)}
+              onClick={() => navigate(`/results/${series}/${testNum}${querySuffix}`)}
               className="bg-purple-600 text-white px-4 py-1 rounded-lg hover:bg-purple-700 transition font-semibold"
             >
               {"Overall"}
@@ -1443,6 +1524,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
         testNum={testNum}
         allPartsCompleted={isOurMock && completedParts.size >= MAX_PART}
         isOurMock={isOurMock}
+        searchSuffix={querySuffix}
       />
     </div>
   );

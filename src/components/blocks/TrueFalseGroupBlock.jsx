@@ -46,6 +46,7 @@ const TrueFalseGroupBlock = ({
           return (
             <div
               key={qid}
+              data-qid={qid}
               className="border-b border-black/[0.02] dark:border-white/10 pb-3 last:border-0 last:pb-0"
             >
               <p className="text-sm text-[#17171A] dark:text-[#F5F5F5] mb-2 flex items-start gap-1.5">

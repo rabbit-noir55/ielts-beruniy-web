@@ -1,4 +1,6 @@
 
+import { parseTextWithInputs } from "../../utils/questionParser";
+
 const ListGroupBlock = ({
   type,
   body,
@@ -7,10 +9,136 @@ const ListGroupBlock = ({
   handleAnswerChange,
   showResults,
   getCorrectAnswer,
+  isDark,
   desc = {},
   wide,
 }) => {
   const isSectionSelect = type === "select-section";
+  const isFlowchart = type === "select-flowchart-given-list";
+
+  if (isFlowchart) {
+    const flowLetters = body.list
+      ? body.list.map((_, i) => String.fromCharCode(65 + i))
+      : [];
+    const idCounter = { current: start };
+    const renderFlowNode = (node, key, depth = 0) => {
+      if (node === null || node === undefined) return null;
+      if (typeof node === "string") {
+        if (node.trim() === "↓") {
+          return (
+            <div key={key} className="flex justify-center">
+              <span className="text-xl text-black/40 dark:text-white/40">↓</span>
+            </div>
+          );
+        }
+        return (
+          <div
+            key={key}
+            className={`text-sm text-[#17171A] dark:text-[#F5F5F5] ${
+              depth > 0 ? "ml-4" : ""
+            }`}
+          >
+            {parseTextWithInputs(
+              node,
+              key,
+              userAnswers,
+              handleAnswerChange,
+              showResults,
+              getCorrectAnswer,
+              isDark,
+              idCounter,
+              flowLetters,
+            )}
+          </div>
+        );
+      }
+      if (Array.isArray(node)) {
+        return (
+          <div key={key} className="space-y-2">
+            {node.map((sub, i) => renderFlowNode(sub, `${key}-${i}`, depth))}
+          </div>
+        );
+      }
+      if (typeof node === "object") {
+        const { title, prefix, items } = node;
+        return (
+          <div key={key} className="space-y-1.5">
+            {title && (
+              <h4 className="text-sm font-bold uppercase tracking-wide text-[#17171A] dark:text-white">
+                {parseTextWithInputs(
+                  String(title),
+                  `${key}-t`,
+                  userAnswers,
+                  handleAnswerChange,
+                  showResults,
+                  getCorrectAnswer,
+                  isDark,
+                  idCounter,
+                  flowLetters,
+                )}
+              </h4>
+            )}
+            {prefix && (
+              <div className="text-sm font-medium text-black/60 dark:text-white/60">
+                {parseTextWithInputs(
+                  String(prefix),
+                  `${key}-p`,
+                  userAnswers,
+                  handleAnswerChange,
+                  showResults,
+                  getCorrectAnswer,
+                  isDark,
+                  idCounter,
+                  flowLetters,
+                )}
+              </div>
+            )}
+            {Array.isArray(items) && (
+              <div className="space-y-2">
+                {items.map((sub, i) =>
+                  renderFlowNode(sub, `${key}-i-${i}`, depth + 1),
+                )}
+              </div>
+            )}
+          </div>
+        );
+      }
+      return null;
+    };
+
+    return (
+      <div className={`space-y-4 ${wide ? "mx-auto max-w-2xl" : ""}`}>
+        {body.title && (
+          <h3 className="text-base font-bold text-[#17171A] dark:text-white">
+            {body.title}
+          </h3>
+        )}
+        {body.list && (
+          <div className="rounded-md border border-black/[0.12] bg-black/[0.02] p-4 dark:border-white/10 dark:bg-slate-800">
+            {body.listTitle && (
+              <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-black/50 dark:text-white/50">
+                {body.listTitle}
+              </h3>
+            )}
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+              {body.list.map((option, idx) => (
+                <div
+                  key={idx}
+                  className="text-sm text-[#17171A] dark:text-[#F5F5F5]"
+                >
+                  <span className="font-bold mr-1">{flowLetters[idx]}.</span>
+                  {String(option).trim()}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="space-y-3">
+          {renderFlowNode(body.items, "flow-root")}
+        </div>
+      </div>
+    );
+  }
 
   let letters = [];
   if (isSectionSelect) {
@@ -112,6 +240,7 @@ const ListGroupBlock = ({
           return (
             <div
               key={qid}
+              data-qid={String(qid)}
               className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.02] dark:border-white/10 pb-2 last:border-0 last:pb-0"
             >
               <span className="flex-1 text-sm text-[#17171A] dark:text-[#F5F5F5]">

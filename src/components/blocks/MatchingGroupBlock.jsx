@@ -23,16 +23,31 @@ const MatchingGroupBlock = ({
   });
 
   // Extract letter/roman labels from options (e.g., "A. It's badly organised." → "A",
-  // "iv. The clues ..." → "iv"). Yalang'och "i"/"A" bo'lsa, label yo'q hisoblanadi.
+  // "iv. The clues ..." → "iv", "A has been ..." → "A"). Yalang'och "i"/"A" bo'lsa, label yo'q hisoblanadi.
   const OPTION_PREFIX = /^((?:[A-Z]|[ivxlcdm]{1,6}))\s*[.):-]\s*/i;
-  const optionLetters = options.map((opt) => {
-    const match = String(opt).match(OPTION_PREFIX);
-    return match ? match[1] : String(opt);
+  const parsedOptions = options.map((opt, idx) => {
+    const str = String(opt).trim();
+    const letter = String.fromCharCode(65 + idx);
+    const spaced = new RegExp(`^${letter}(?:\\s*[.):\\-–]\\s*|\\s+)`, "i");
+    if (options.length > 1 && spaced.test(str)) {
+      const rest = str.replace(spaced, "").trim();
+      if (rest && rest.toUpperCase() !== letter) return { letter, text: rest };
+    }
+    const match = str.match(OPTION_PREFIX);
+    if (match) {
+      return { letter: match[1], text: str.slice(match[0].length).trim() };
+    }
+    return { letter: str, text: str };
   });
+  const optionLetters = parsedOptions.map((o) => o.letter);
+  const optionTexts = parsedOptions.map((o) => o.text);
 
-  const optionTexts = options.map((opt) =>
-    String(opt).replace(OPTION_PREFIX, ""),
-  );
+  // Yalang'och harflar (A, B, C... yoki i, ii, iii...) — bu ro'yxatning o'zi
+  // emas, faqat savol raqamlari uchun variant belgilari. Bunday holatda
+  // variantlar qutisini ko'rsatmaymiz.
+  const bareOptions =
+    options.length > 0 &&
+    options.every((opt) => /^(?:[A-Z]|[ivxlcdm]{1,6})$/i.test(String(opt).trim()));
 
   return (
     <div className="mb-6">
@@ -48,7 +63,7 @@ const MatchingGroupBlock = ({
       )}
 
       {/* Options list */}
-      {options.length > 0 && (
+      {options.length > 0 && !bareOptions && (
         <div className="mb-4 rounded-lg border border-black/[0.08] dark:border-white/10 bg-black/[0.02] dark:bg-slate-800 p-3">
           <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
             {options.map((opt, idx) => {
@@ -88,6 +103,7 @@ const MatchingGroupBlock = ({
           return (
             <div
               key={qid}
+              data-qid={qid}
               className="border-b border-black/[0.02] dark:border-white/10 pb-3 last:border-0 last:pb-0"
             >
               <div className="flex items-center gap-2 mb-1.5">

@@ -19,6 +19,7 @@ const ListeningResultsModal = ({
   testNum,
   allPartsCompleted,
   isOurMock,
+  searchSuffix = "",
 }) => {
   const navigate = useNavigate();
   const shouldRender = useDelayedUnmount(showModal, 300);
@@ -157,7 +158,7 @@ const ListeningResultsModal = ({
               <button
                 onClick={() => {
                   setShowModal(false);
-                  navigate(`/results/${series}/${testNum}`);
+                  navigate(`/results/${series}/${testNum}${searchSuffix || ""}`);
                 }}
                 className="flex-1 sm:flex-none bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 font-semibold text-sm"
               >

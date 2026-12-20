@@ -173,6 +173,7 @@ const SectionHeadingMatchBlock = ({
           return (
             <div
               key={qid}
+              data-qid={String(qid)}
               className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.02] dark:border-white/10 pb-2 last:border-0 last:pb-0"
             >
               <span className="flex-1 text-sm text-[#17171A] dark:text-[#F5F5F5] flex items-center gap-1.5">

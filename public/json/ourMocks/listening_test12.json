@@ -606,7 +606,8 @@
           ],
           "inputs": [],
           "constraint": "Choose TWO letters, A–E.",
-          "answer_key_ref": "27"
+          "answer_key_ref": "27",
+          "number": 27
         },
         {
           "id": "q28",
@@ -626,7 +627,8 @@
           ],
           "inputs": [],
           "constraint": "Choose TWO letters, A–E.",
-          "answer_key_ref": "28"
+          "answer_key_ref": "28",
+          "number": 28
         },
         {
           "id": "q29",
@@ -646,7 +648,8 @@
           ],
           "inputs": [],
           "constraint": "Choose TWO letters, A–E.",
-          "answer_key_ref": "29"
+          "answer_key_ref": "29",
+          "number": 29
         },
         {
           "id": "q30",
@@ -666,7 +669,8 @@
           ],
           "inputs": [],
           "constraint": "Choose TWO letters, A–E.",
-          "answer_key_ref": "30"
+          "answer_key_ref": "30",
+          "number": 30
         }
       ]
     },

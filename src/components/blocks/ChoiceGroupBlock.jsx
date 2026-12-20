@@ -67,6 +67,10 @@ const ChoiceGroupBlock = ({
         if (isSelected) {
           newSelected = selectedLetters.filter((l) => l !== letter);
         } else {
+          const limit = Number(body?.answerCount);
+          if (Number.isFinite(limit) && limit > 0 && selectedLetters.length >= limit) {
+            return;
+          }
           newSelected = [...selectedLetters, letter];
         }
         newSelected.sort();
@@ -166,9 +170,9 @@ const ChoiceGroupBlock = ({
         )}
         <div className="space-y-4">
           {body.items.map((item, idx) => {
-            const qid = start + idx;
+            const qid = item.question_num ?? start + idx;
             return (
-              <div key={qid}>
+              <div key={qid} data-qid={String(qid)}>
                 <p className="font-semibold mb-1.5 text-[#17171A] dark:text-[#F5F5F5]">
                   <span className="mr-1">{qid}</span>
                   {item.title}
@@ -189,10 +193,14 @@ const ChoiceGroupBlock = ({
   if (type === "checkbox" && body.options && Array.isArray(body.options)) {
     const qid = start;
     return (
-      <div className="mb-6">
-        {end > start && (
+      <div className="mb-6" data-qid={String(start)}>
+        {end > start ? (
           <p className="text-sm font-semibold text-black/40 dark:text-white/40 mb-2">
             {rangeLabel}
+          </p>
+        ) : (
+          <p className="text-sm font-semibold text-black/40 dark:text-white/40 mb-2">
+            Question {start}
           </p>
         )}
         {body.title && (

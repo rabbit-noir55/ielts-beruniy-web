@@ -47858,7 +47858,7 @@
                 },
                 "body": {
                   "items": [
-                    "One study found a strong connection between children's IQ and the availability of <input[]> and <input[]> at home.",
+                    "One study found a strong connection between children's IQ and the availability of <input> and other activities at home.",
                     "Children of average ability seem to need more direction from teachers because they do not have <input>.           ",
                     "Metacognition involves children understanding their own learning strategies, as well as developing <input>.       ",
                     "Teachers who rely on what is known as <input> often produce sets of impressive grades in class tests.             "
@@ -57270,7 +57270,21 @@
               "orphan_explain_map": {}
             }
           },
-          "answers": null
+          "answers": {
+            "14": "A",
+            "15": "D",
+            "16": "F",
+            "17": "D",
+            "18": "B",
+            "19": "D",
+            "20": "E",
+            "21": "A",
+            "22": "C",
+            "23": "books",
+            "24": "internal regulation",
+            "25": "emotional awareness",
+            "26": "spoon-feeding"
+          }
         },
         "3": {
           "question": {

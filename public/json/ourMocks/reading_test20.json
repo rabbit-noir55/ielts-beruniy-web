@@ -542,11 +542,11 @@
           "prompt": "Look at the following statements (Questions 22-26) and the list of researchers below. Match each statement with the correct researcher, A-E.",
           "context": "A shortage of a resource might be solved by recycling in the future.",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D",
-            "E"
+            "A. Han Wiskerke",
+            "B. Paule Moustier and Henk Renting",
+            "C. Drechsel",
+            "D. Shuaib Lwasa and Marielle Dubbeling",
+            "E. Maria Gerster-Bentaya"
           ],
           "inputs": [],
           "constraint": "Write the correct letter, A-E",
@@ -559,11 +559,11 @@
           "prompt": "Look at the following statements (Questions 22-26) and the list of researchers below. Match each statement with the correct researcher, A-E.",
           "context": "Growing food in cities is one way of lessening the raised temperature there.",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D",
-            "E"
+            "A. Han Wiskerke",
+            "B. Paule Moustier and Henk Renting",
+            "C. Drechsel",
+            "D. Shuaib Lwasa and Marielle Dubbeling",
+            "E. Maria Gerster-Bentaya"
           ],
           "inputs": [],
           "constraint": "Write the correct letter, A-E",
@@ -576,11 +576,11 @@
           "prompt": "Look at the following statements (Questions 22-26) and the list of researchers below. Match each statement with the correct researcher, A-E.",
           "context": "Ensuring that the supply of food to cities is maintained will resolve a lot of other issues.",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D",
-            "E"
+            "A. Han Wiskerke",
+            "B. Paule Moustier and Henk Renting",
+            "C. Drechsel",
+            "D. Shuaib Lwasa and Marielle Dubbeling",
+            "E. Maria Gerster-Bentaya"
           ],
           "inputs": [],
           "constraint": "Write the correct letter, A-E",
@@ -593,11 +593,11 @@
           "prompt": "Look at the following statements (Questions 22-26) and the list of researchers below. Match each statement with the correct researcher, A-E.",
           "context": "The ability of poor city residents to have a reliable supply of food is linked to how much money they earn.",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D",
-            "E"
+            "A. Han Wiskerke",
+            "B. Paule Moustier and Henk Renting",
+            "C. Drechsel",
+            "D. Shuaib Lwasa and Marielle Dubbeling",
+            "E. Maria Gerster-Bentaya"
           ],
           "inputs": [],
           "constraint": "Write the correct letter, A-E",
@@ -610,11 +610,11 @@
           "prompt": "Look at the following statements (Questions 22-26) and the list of researchers below. Match each statement with the correct researcher, A-E.",
           "context": "Food is cheaper in cities with established urban agriculture.",
           "options": [
-            "A",
-            "B",
-            "C",
-            "D",
-            "E"
+            "A. Han Wiskerke",
+            "B. Paule Moustier and Henk Renting",
+            "C. Drechsel",
+            "D. Shuaib Lwasa and Marielle Dubbeling",
+            "E. Maria Gerster-Bentaya"
           ],
           "inputs": [],
           "constraint": "Write the correct letter, A-E",

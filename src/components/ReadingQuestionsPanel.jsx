@@ -9,6 +9,8 @@ import TrueFalseGroupBlock from "./blocks/TrueFalseGroupBlock";
 import SummarySelectGroupBlock from "./blocks/SummarySelectGroupBlock";
 import SectionHeadingMatchBlock from "./blocks/SectionHeadingMatchBlock";
 import MatchingGroupBlock from "./blocks/MatchingGroupBlock";
+import TableGroupBlock from "./blocks/TableGroupBlock";
+import MapRadioBlock from "./blocks/MapRadioBlock";
 
 const useIsMobile = () => {
   const [isMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
@@ -43,6 +45,9 @@ const COMPONENT_MAP = {
   "input-diagram": DiagramGroupBlock,
 
   matching: MatchingGroupBlock,
+
+  "input-table": TableGroupBlock,
+  "radio-table": MapRadioBlock,
 };
 
 // Normalize block data for new format compatibility

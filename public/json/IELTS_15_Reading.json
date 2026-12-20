@@ -111553,7 +111553,7 @@
                       "fuel   "
                     ],
                     [
-                      "<input[]> and <input[]>",
+                      "<input>",
                       "medicine           "
                     ],
                     [
@@ -121987,7 +121987,21 @@
               }
             }
           },
-          "answers": null
+          "answers": {
+            "1": "water",
+            "2": "diet",
+            "3": "drought",
+            "4": "erosion",
+            "5": "desert",
+            "6": "branches",
+            "7": "leaves and bark | leaves | bark",
+            "8": "trunk",
+            "9": "NOT GIVEN",
+            "10": "FALSE",
+            "11": "TRUE",
+            "12": "FALSE",
+            "13": "NOT GIVEN"
+          }
         },
         "2": {
           "question": {
