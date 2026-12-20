@@ -190,6 +190,8 @@ function constraintOf(q) {
     const m = text.match(re);
     if (m) return m[0].trim();
   }
+  const which = text.match(/\bwhich\s+(ONE|TWO|THREE|FOUR)\b/i);
+  if (which) return `Choose ${which[1].toUpperCase()} letters`;
   return "";
 }
 

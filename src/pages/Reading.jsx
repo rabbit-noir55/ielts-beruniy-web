@@ -1201,6 +1201,30 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
     setScores({});
   }, [answersKey]);
 
+  const retakePart = useCallback(() => {
+    localStorage.removeItem(answersKey);
+    setUserAnswers({});
+    setShowResults(false);
+    setScores({});
+    setShowModal(false);
+    setVisitedQuestions(new Set());
+    const next = new Set(completedParts);
+    next.delete(parseInt(partNum, 10));
+    setCompletedParts(next);
+    try {
+      if (next.size > 0) {
+        localStorage.setItem(
+          `mock_completed_parts_${series}_${testNum}`,
+          Array.from(next).join(","),
+        );
+      } else {
+        localStorage.removeItem(`mock_completed_parts_${series}_${testNum}`);
+      }
+    } catch (err) {
+      console.warn("localStorage error:", err.message);
+    }
+  }, [answersKey, completedParts, partNum, series, testNum]);
+
   const handleAnnotatedClick = useCallback(
     (e) => {
       const hl = e.target.closest(".custom-highlight");
@@ -1470,6 +1494,14 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
                 {"Next →"}
               </button>
             </>
+          )}
+          {isOurMock && !mockMode && completedParts.has(parseInt(partNum)) && (
+            <button
+              onClick={retakePart}
+              className="qz-btn bg-amber-600 text-white px-4 py-1 rounded-lg hover:bg-amber-700"
+            >
+              {"Retake"}
+            </button>
           )}
           {isOurMock && !mockMode && !completedParts.has(parseInt(partNum)) && (
             <button

@@ -868,6 +868,30 @@ const IELTSListening = ({ theme, isOurMockRoute }) => {
     setScores({});
   }, [series, testNum, partNum]);
 
+  const retakePart = useCallback(() => {
+    localStorage.removeItem(`ielts_answers_${series}_${testNum}_${partNum}`);
+    setUserAnswers({});
+    setShowResults(false);
+    setScores({});
+    setShowModal(false);
+    setVisitedQuestions(new Set());
+    const next = new Set(completedParts);
+    next.delete(parseInt(partNum, 10));
+    setCompletedParts(next);
+    try {
+      if (next.size > 0) {
+        localStorage.setItem(
+          `mock_completed_parts_${series}_${testNum}`,
+          Array.from(next).join(","),
+        );
+      } else {
+        localStorage.removeItem(`mock_completed_parts_${series}_${testNum}`);
+      }
+    } catch (err) {
+      console.warn("localStorage error:", err.message);
+    }
+  }, [completedParts, partNum, series, testNum]);
+
   const handleAnnotatedClick = useCallback(
     (e) => {
       const hl = e.target.closest(".custom-highlight");
@@ -1277,8 +1301,9 @@ const IELTSListening = ({ theme, isOurMockRoute }) => {
   // ── Mock ───────────────────────────────────────────────────────────────────
   const startMockTest = useCallback(() => {
     const audio = audioRef.current;
-    const key = `ielts_answers_${series}_${testNum}_${partNum}`;
-    localStorage.removeItem(key);
+    for (let p = 1; p <= 4; p++) {
+      localStorage.removeItem(`ielts_answers_${series}_${testNum}_${p}`);
+    }
     setMockMode(true);
     setShowResults(false);
     setShowModal(false);
@@ -1765,6 +1790,14 @@ const IELTSListening = ({ theme, isOurMockRoute }) => {
                 {"Next →"}
               </button>
             </>
+          )}
+          {isOurMock && !effectiveMockMode && completedParts.has(parseInt(partNum)) && (
+            <button
+              onClick={retakePart}
+              className="bg-amber-600 text-white px-4 py-1 rounded-lg hover:bg-amber-700 transition"
+            >
+              {"Retake"}
+            </button>
           )}
           {isOurMock && !effectiveMockMode && !completedParts.has(parseInt(partNum)) && (
             <button
