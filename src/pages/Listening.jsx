@@ -1605,7 +1605,7 @@ const IELTSListening = ({ theme, isOurMockRoute }) => {
     <div
       data-ai="listening-page"
       data-ai-label="Listening Practice sahifasi"
-      className={`min-h-[calc(100dvh-7.25rem)] md:h-screen md:min-h-0 flex flex-col qz-anim-fade-in ${
+      className={`min-h-[calc(100dvh-7.25rem)] lg:h-screen lg:min-h-0 flex flex-col qz-anim-fade-in ${
         isDark ? "bg-[#141416] text-[#F5F5F5]" : "bg-white text-[#17171A]"
       }`}
     >

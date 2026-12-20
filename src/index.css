@@ -784,7 +784,7 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   /* Sahifa ildizidagi ortiqcha yuqori bo'shliqni kamaytirish:
      header balandligi MainLayout tomonidan allaqachon hisobga olinadi. */
   .app-page-container > * {

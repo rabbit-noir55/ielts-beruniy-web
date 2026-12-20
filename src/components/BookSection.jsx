@@ -47,7 +47,7 @@ function BookSection({ book, isDark, baseDelay = 0 }) {
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`lib-book-open w-full rounded-2xl border p-3 transition-[transform,box-shadow] duration-300 ease-out sm:p-4 ${
+      className={`lib-book-open mock-card-sheen w-full rounded-2xl border p-3 transition-[transform,box-shadow] duration-300 ease-out sm:p-4 ${
         isDark
           ? "border-white/10 bg-[#141416] hover:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)]"
           : "border-black/[0.08] bg-white hover:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)]"

@@ -93,7 +93,7 @@ export default function AdminApp({ theme }) {
     <div className={`admin-shell ${isDark ? "dark" : ""} min-h-screen ${isDark ? "bg-[#0A0A0B] text-[#F5F5F5]" : "bg-[#F6F5F2] text-[#17171A]"}`}>
       <div className="mx-auto flex max-w-[1440px]">
         {/* Sidebar */}
-        <aside className={`hidden w-64 shrink-0 border-r md:block ${rule}`}>
+        <aside className={`hidden w-64 shrink-0 border-r lg:block ${rule}`}>
           <div className="sticky top-0 flex h-screen flex-col overflow-y-auto p-4">
             <NavLink to="/admin" className="flex flex-col items-start gap-1 px-2 py-3">
               <img
@@ -164,7 +164,7 @@ export default function AdminApp({ theme }) {
 
         {/* Content */}
         <div className="min-w-0 flex-1">
-          <div className={`sticky top-0 z-20 border-b backdrop-blur md:hidden ${rule} ${isDark ? "bg-[#0A0A0B]/90" : "bg-[#F6F5F2]/90"}`}>
+          <div className={`sticky top-0 z-20 border-b backdrop-blur lg:hidden ${rule} ${isDark ? "bg-[#0A0A0B]/90" : "bg-[#F6F5F2]/90"}`}>
             <div className="flex items-center justify-between px-4 py-2.5">
               <span className="flex items-center gap-2">
                 <img

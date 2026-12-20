@@ -13,12 +13,33 @@ const LibraryAnimations = () => (
       100% { opacity: 1; clip-path: inset(0 0 0 0); transform: translateY(0); }
     }
 
-    /* ── 2. 3D Book open ── */
+    /* ── 2. 3D Book open (jonliroq) ── */
     @keyframes lib-book-open {
-      0% { opacity: 0; transform: perspective(800px) rotateY(-40deg) translateX(-30px) scale(0.9); transform-origin: left center; }
-      60% { opacity: 1; transform: perspective(800px) rotateY(4deg) translateX(4px) scale(1.01); }
-      100% { opacity: 1; transform: perspective(800px) rotateY(0) translateX(0) scale(1); }
+      0% { opacity: 0; transform: perspective(900px) rotateY(-62deg) rotateX(8deg) translateX(-36px) translateY(18px) scale(0.84); filter: brightness(1.18) saturate(1.15); }
+      45% { opacity: 1; transform: perspective(900px) rotateY(12deg) rotateX(-4deg) translateX(8px) translateY(-4px) scale(1.045); filter: brightness(1.08) saturate(1.08); }
+      72% { transform: perspective(900px) rotateY(-4deg) rotateX(1deg) translateX(-2px) translateY(1px) scale(0.985); }
+      100% { opacity: 1; transform: perspective(900px) rotateY(0) rotateX(0) translateX(0) translateY(0) scale(1); filter: brightness(1) saturate(1); }
     }
+    @keyframes lib-sheen {
+      0% { transform: translateX(-135%) skewX(-14deg); opacity: 0; }
+      18% { opacity: 1; }
+      100% { transform: translateX(135%) skewX(-14deg); opacity: 0; }
+    }
+    .mock-card-sheen { position: relative; overflow: hidden; will-change: transform; }
+    .mock-card-sheen::after {
+      content: "";
+      position: absolute;
+      inset: -30% -10%;
+      background: linear-gradient(112deg, transparent 34%, rgba(255,255,255,0.6) 48%, rgba(255,255,255,0.9) 50%, rgba(255,255,255,0.6) 52%, transparent 66%);
+      transform: translateX(-135%) skewX(-14deg);
+      animation: lib-sheen 1.05s cubic-bezier(0.22, 0.8, 0.25, 1) 0.16s both;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .dark .mock-card-sheen::after {
+      background: linear-gradient(112deg, transparent 34%, rgba(255,255,255,0.12) 48%, rgba(255,255,255,0.24) 50%, rgba(255,255,255,0.12) 52%, transparent 66%);
+    }
+    .mock-card-sheen:hover { transform: translateY(-3px); }
 
     /* ── 3. Blur fade-in ── */
     @keyframes lib-blur-in {
@@ -163,7 +184,7 @@ const LibraryAnimations = () => (
 
     /* ── Animation classes ── */
     .lib-reveal-up   { animation: lib-reveal-up   0.6s cubic-bezier(0.16,1,0.3,1) both; }
-    .lib-book-open   { animation: lib-book-open   0.65s cubic-bezier(0.16,1,0.3,1) both; }
+    .lib-book-open   { animation: lib-book-open   0.85s cubic-bezier(0.22,1.35,0.36,1) both; }
     .lib-blur-in     { animation: lib-blur-in     0.55s cubic-bezier(0.16,1,0.3,1) both; }
     .lib-spring      { animation: lib-spring      0.7s  cubic-bezier(0.16,1,0.3,1) both; }
     .lib-cascade     { animation: lib-cascade     0.6s  cubic-bezier(0.16,1,0.3,1) both; }
@@ -185,6 +206,7 @@ const LibraryAnimations = () => (
     .lib-fly-tilt { animation: lib-fly-tilt 0.45s cubic-bezier(0.16,1,0.3,1) both; }
 
     @media (prefers-reduced-motion: reduce) {
+      .mock-card-sheen::after { animation: none !important; opacity: 0 !important; }
       .lib-skeleton, .lib-reveal-up, .lib-book-open, .lib-blur-in,
       .lib-spring, .lib-cascade, .lib-drop, .lib-rotate-in,
       .lib-magnetic, .lib-pop, .lib-slide-rotate, .lib-wipe, .lib-float,
@@ -198,8 +220,9 @@ const LibraryAnimations = () => (
     /* ── Mobile: 3D animatsiyalarni smooth slide bilan almashtirish ── */
     @media (max-width: 639px) {
       .lib-book-open {
-        animation: app-smooth-in 0.5s cubic-bezier(0.22,1,0.36,1) both;
+        animation: lib-book-open 0.7s cubic-bezier(0.22,1.35,0.36,1) both;
       }
+      .mock-card-sheen::after { animation-duration: 0.85s; }
       .lib-cascade {
         animation: app-smooth-in 0.45s cubic-bezier(0.22,1,0.36,1) both;
       }

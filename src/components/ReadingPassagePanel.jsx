@@ -4,7 +4,7 @@ import { faEyeSlash, faLightbulb } from "@fortawesome/free-solid-svg-icons";
 import WordDefinitionPopup from "./WordDefinitionPopup";
 
 const useIsMobile = () => {
-  const [isMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
+  const [isMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 1024);
   return isMobile;
 };
 const collectSentences = (node, out) => {

@@ -37,7 +37,7 @@ function MockBookSection({ book, isDark, baseDelay = 0 }) {
 
   return (
     <section
-      className={`lib-book-open w-full rounded-2xl border p-5 transition-all duration-200 sm:p-6 ${
+      className={`lib-book-open mock-card-sheen w-full rounded-2xl border p-5 transition-all duration-200 sm:p-6 ${
         isDark ? "border-white/10 bg-[#141416]" : "border-black/[0.08] bg-white"
       }`}
       style={{ animationDelay: `${baseDelay}ms` }}
@@ -59,9 +59,10 @@ function MockBookSection({ book, isDark, baseDelay = 0 }) {
       </h2>
 
       <div
-        className={`flex flex-col gap-3 rounded-xl border p-3 shadow-sm ${
+        className={`lib-cascade flex flex-col gap-3 rounded-xl border p-3 shadow-sm ${
           isDark ? "border-white/10 bg-[#141416]" : "border-black/[0.08] bg-white"
         }`}
+        style={{ animationDelay: `${baseDelay + 140}ms` }}
       >
         <div className="flex items-center justify-between font-bold">
           <Link to={`/results/${book.id}/1`} className="hover:underline text-sm">

@@ -103,11 +103,11 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
   const [visitedQuestions, setVisitedQuestions] = useState(new Set());
   const isOurMock = isOurMockRoute === true;
   const [isMobile, setIsMobile] = useState(
-    () => typeof window !== "undefined" && window.innerWidth < 768,
+    () => typeof window !== "undefined" && window.innerWidth < 1024,
   );
   const [mobileTab, setMobileTab] = useState("passage");
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 768);
+    const onResize = () => setIsMobile(window.innerWidth < 1024);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -131,10 +131,10 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
   // YANGI: suzib yuruvchi boshqaruv panelining ekrandagi joylashuvi —
   // AudioPlayer.jsx bilan bir xil drag mexanizmi.
   const [controlPosition, setControlPosition] = useState(() => {
-    if (typeof window !== "undefined" && window.innerWidth < 768) {
-      return { x: 12, y: Math.max(HEADER_SAFE_Y, window.innerHeight - 215) };
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      return { x: 12, y: Math.max(HEADER_SAFE_Y + 24, window.innerHeight - 215) };
     }
-    return { x: 20, y: HEADER_SAFE_Y };
+    return { x: 20, y: HEADER_SAFE_Y + 16 };
   });
   const [isDraggingControl, setIsDraggingControl] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
@@ -1331,7 +1331,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
     <div
       data-ai="reading-page"
       data-ai-label="Reading Practice sahifasi"
-      className={`h-[calc(100dvh-7.25rem)] md:h-screen flex flex-col pb-0 qz-anim-fade-in ${isDark ? "bg-[#141416] text-[#F5F5F5]" : "bg-white text-[#17171A]"}`}
+      className={`h-[calc(100dvh-7.25rem)] lg:h-screen flex flex-col pb-0 qz-anim-fade-in ${isDark ? "bg-[#141416] text-[#F5F5F5]" : "bg-white text-[#17171A]"}`}
     >
       <ListeningAnimations />
 
@@ -1374,7 +1374,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
         </span>
       </div>
 
-      <div className={`md:hidden mx-3 mt-2 flex items-center gap-1 rounded-xl border p-1 ${isDark ? "border-white/10 bg-white/[0.04]" : "border-black/[0.08] bg-black/[0.03]"}`}>
+      <div className={`lg:hidden mx-3 mt-2 flex items-center gap-1 rounded-xl border p-1 ${isDark ? "border-white/10 bg-white/[0.04]" : "border-black/[0.08] bg-black/[0.03]"}`}>
         <button
           type="button"
           onClick={() => {
@@ -1402,7 +1402,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
         </button>
       </div>
 
-      <main ref={mainRef} className="flex flex-col md:flex-row flex-1 md:overflow-hidden overflow-y-auto relative">
+      <main ref={mainRef} className="flex flex-col lg:flex-row flex-1 lg:overflow-hidden overflow-y-auto relative">
         {(!isMobile || (mobileTab === "passage" && passageVisible)) && (
         <ReadingPassagePanel
           isDark={isDark}
@@ -1440,7 +1440,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
         {passageVisible && (
           <div
             onMouseDown={handleSplitDragStart}
-            className={`hidden md:block w-1.5 cursor-col-resize shrink-0 z-10 hover:bg-blue-400 active:bg-blue-500 transition-colors ${
+            className={`hidden lg:block w-1.5 cursor-col-resize shrink-0 z-10 hover:bg-blue-400 active:bg-blue-500 transition-colors ${
               isResizingSplit
                 ? "bg-[var(--accent)]"
                 : isDark
@@ -1476,7 +1476,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
             : "border-black/[0.08] bg-black/[0.02]"
         }`}
       >
-        <div className="hidden md:flex gap-2 overflow-x-auto max-w-md">
+        <div className="hidden lg:flex gap-2 overflow-x-auto max-w-md">
           {allQuestionIds.map((qid) => {
             const isVisited = visitedQuestions.has(qid);
             const answerKey = answerKeyByQid[qid] ?? qid;
@@ -1506,7 +1506,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
           })}
         </div>
         <div
-          className={`hidden md:block text-sm ${isDark ? "text-white/40" : "text-black/50"}`}
+          className={`hidden lg:block text-sm ${isDark ? "text-white/40" : "text-black/50"}`}
         >
           {"Reading · Passage"} {partNum}
         </div>

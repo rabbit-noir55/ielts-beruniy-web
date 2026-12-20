@@ -13,7 +13,7 @@ import TableGroupBlock from "./blocks/TableGroupBlock";
 import MapRadioBlock from "./blocks/MapRadioBlock";
 
 const useIsMobile = () => {
-  const [isMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
+  const [isMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 1024);
   return isMobile;
 };
 

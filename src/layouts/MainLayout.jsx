@@ -256,11 +256,11 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
         )}
 
         {/* Desktop header */}
-        <div className="hidden md:flex mx-auto max-w-7xl items-center justify-between px-6 py-3 lg:px-8">
+        <div className="hidden lg:flex mx-auto max-w-7xl items-center justify-between px-6 py-3 lg:px-8">
           <Link to="/" className="flex items-center shrink-0" data-tour="logo">
             <img src={logoSvg} alt="IELTS Beruniy Logo" className="h-20 dark:brightness-0 dark:invert" />
           </Link>
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+          <nav className="hidden lg:flex items-center gap-1 lg:gap-2">
             {registered && canAccessMocks && isIelts && (
               <div className="relative group">
                 <span className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer ${
@@ -398,8 +398,8 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
           </div>
         </div>
 
-        {/* Mobile header — compact app-style */}
-        <div className="md:hidden flex items-center justify-between px-4 py-2.5">
+        {/* Mobile/tablet header — compact app-style */}
+        <div className="lg:hidden flex items-center justify-between px-4 py-2.5">
           <Link to="/" className="flex items-center shrink-0" data-tour="mobile-logo">
             <img src={logoSvg} alt="IELTS Beruniy" className="h-10 dark:brightness-0 dark:invert" />
           </Link>
@@ -448,7 +448,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
             ? ""
             : isReading
               ? ""
-              : "px-0 pb-24 md:px-3 md:pb-6 lg:px-4"
+              : "px-0 pb-24 lg:px-4 lg:pb-6"
         }`}
       >
         <div
@@ -457,8 +457,8 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
               ? ""
               : `app-page-container ${
                   isDark
-                    ? "md:rounded-2xl md:border md:border-white/10 md:bg-[#0A0A0B]/60 md:px-4 md:py-5 md:backdrop-blur-[2px]"
-                    : "md:rounded-2xl md:border md:border-black/[0.08] md:bg-[#F6F5F2]/60 md:px-4 md:py-5 md:backdrop-blur-[2px]"
+                    ? "lg:rounded-2xl lg:border lg:border-white/10 lg:bg-[#0A0A0B]/60 lg:px-4 lg:py-5 lg:backdrop-blur-[2px]"
+                    : "lg:rounded-2xl lg:border lg:border-black/[0.08] lg:bg-[#F6F5F2]/60 lg:px-4 lg:py-5 lg:backdrop-blur-[2px]"
                 }`
           }
         >
@@ -468,7 +468,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
 
       {/* ===== MOBILE BOTTOM TAB BAR ===== */}
       {!immersive && (
-        <nav className={`md:hidden fixed bottom-0 left-0 right-0 z-50 border-t shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl ${
+        <nav className={`lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl ${
           isDark
             ? "border-white/10 bg-[#0A0A0B]/95"
             : "border-black/[0.08] bg-white/95"
@@ -573,7 +573,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
 
       {/* ===== TOOLS BOTTOM SHEET (mobile) ===== */}
       {toolsSheetOpen && (
-        <div className="md:hidden fixed inset-0 z-[60]">
+        <div className="lg:hidden fixed inset-0 z-[60]">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setToolsSheetOpen(false)} />
           <div className={`absolute bottom-0 left-0 right-0 rounded-t-3xl border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${
             isDark ? "border-white/10 bg-[#141416]" : "border-black/[0.08] bg-white"
@@ -607,7 +607,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
 
       {/* ===== MOCK BOTTOM SHEET (mobile) ===== */}
       {mockSheetOpen && (
-        <div className="md:hidden fixed inset-0 z-[60]">
+        <div className="lg:hidden fixed inset-0 z-[60]">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMockSheetOpen(false)} />
           <div className={`absolute bottom-0 left-0 right-0 rounded-t-3xl border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${
             isDark ? "border-white/10 bg-[#141416]" : "border-black/[0.08] bg-white"
