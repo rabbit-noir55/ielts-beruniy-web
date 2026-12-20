@@ -19,10 +19,10 @@ const DEBATE_VIDEO_SRC = "/debate.mov";
 
 // Hamkorlar — public/ ildizidagi fayl nomlariga mos (m(3).png yo'q)
 const PARTNERS = [
-  { name: "Hamkor 1", logo: "/m(1).png" },
-  { name: "Hamkor 2", logo: "/m(2).png" },
-  { name: "Hamkor 4", logo: "/m(4).png" },
-  { name: "Hamkor 5", logo: "/m(5).png" },
+  { logo: "/m(1).png" },
+  { logo: "/m(2).png" },
+  { logo: "/m(4).png" },
+  { logo: "/m(5).png" },
 ];
 
 // Sertifikatlar — public/certificates/cert-1.jpg ... cert-79.jpg
@@ -113,213 +113,6 @@ const TICKER_ITEMS = [
   "Liga",
   "Sertifikatlar",
   "Podkast",
-];
-
-/* English Learning League — haftalik ballar. [W, WR, RT, S, G], 20 = to'liq,
-   0 = ball yo'q, null = hali baholanmagan */
-const LEAGUE_WEEKS = ["1-hafta", "2-hafta", "3-hafta", "4-hafta"];
-const N = null;
-const LEAGUE_DATA = [
-  {
-    name: "Amangeldiyeva Jumagul",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 300,
-  },
-  {
-    name: "Usmanova Anora",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 300,
-  },
-  {
-    name: "Isakova Baxtjan",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 300,
-  },
-  {
-    name: "Davlatnazarova Zilola",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 300,
-  },
-  {
-    name: "Abilkasinova Dilnura",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 300,
-  },
-  {
-    name: "Baxtibayeva Diana",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 300,
-  },
-  {
-    name: "Yuldasheva Bekposhsha",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 300,
-  },
-  {
-    name: "Saliyeva Muqaddas",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, 0],
-    ],
-    total: 300,
-  },
-  {
-    name: "Sadullayev Jahongir",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 300,
-  },
-  {
-    name: "Nurmuxammedov Fayzbek",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 300,
-  },
-  {
-    name: "Rajapbayeva Moxichexra",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 300,
-  },
-  {
-    name: "Sobirov Ismoiljon",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 0, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 280,
-  },
-  {
-    name: "Ismailova Nuray",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 0, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 280,
-  },
-  {
-    name: "Bahramov Mehriddin",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 0, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 280,
-  },
-  {
-    name: "Kenjaboyeva Kamshat",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 0, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 280,
-  },
-  {
-    name: "Saparbayeva Farangiz",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 0, 20],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 280,
-  },
-  {
-    name: "Davletbayeva Indira",
-    weeks: [
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 0, 20, 0],
-      [N, N, N, N, N],
-    ],
-    total: 260,
-  },
-  {
-    name: "Sadullayeva Gulchexra",
-    weeks: [
-      [20, 0, 20, 20, 20],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 0],
-      [N, N, N, N, N],
-    ],
-    total: 260,
-  },
-  {
-    name: "Po'latova Farangiz",
-    weeks: [
-      [20, 20, 20, 20, 0],
-      [20, 20, 20, 20, 20],
-      [20, 20, 20, 20, 0],
-      [N, N, N, N, N],
-    ],
-    total: 260,
-  },
-  {
-    name: "Axmedjanova Mexrihon",
-    weeks: [
-      [20, 0, 20, 20, 0],
-      [20, 20, 0, 20, 0],
-      [20, 20, 20, 20, 20],
-      [N, N, N, N, N],
-    ],
-    total: 220,
-  },
 ];
 
 const PATH_D =
@@ -1027,33 +820,6 @@ function CertificateCard({ cert }) {
   );
 }
 
-/* ---------- reyting jadvalidagi haftalik yig'indi katakchasi ---------- */
-function weekTotal(values) {
-  if (values.every((v) => v === null)) return null;
-  return values.reduce((sum, v) => sum + (v || 0), 0);
-}
-
-function WeekCell({ value }) {
-  if (value === null) {
-    return (
-      <span className="inline-flex h-9 w-16 items-center justify-center rounded-lg bg-black/[0.04] text-xs font-bold text-black/30 dark:bg-white/[0.05] dark:text-white/25">
-        –
-      </span>
-    );
-  }
-  let cls = "bg-amber-500/15 text-amber-700 dark:text-amber-400";
-  if (value === 100)
-    cls = "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
-  else if (value === 0) cls = "bg-red-500/15 text-red-700 dark:text-red-400";
-  return (
-    <span
-      className={`animate-scalepop inline-flex h-9 w-16 items-center justify-center rounded-lg text-xs font-bold tabular-nums ${cls}`}
-    >
-      {value}
-    </span>
-  );
-}
-
 /* ---------- bo'lim sarlavhasi ustidagi animatsiyali belgi ---------- */
 function Kicker({ children }) {
   return (
@@ -1092,108 +858,6 @@ function SectionHeader({ kicker, title, subtitle }) {
         className="animate-shimmer mx-auto mt-5 block h-[3px] w-16 origin-left rounded-full bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent bg-[length:200%_100%] transition-transform duration-700 ease-out"
         style={{ transform: visible ? "scaleX(1)" : "scaleX(0)" }}
       />
-    </div>
-  );
-}
-
-function LegendDot({ colorClass, label }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className={`h-2.5 w-2.5 rounded-sm ${colorClass}`} />
-      {label}
-    </span>
-  );
-}
-
-/* ---------- English Learning League — reyting jadvali ---------- */
-function LeagueTable() {
-  const wrapRef = useRef(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => e.isIntersecting && setVisible(true),
-      { threshold: 0.1 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={wrapRef}
-      className="overflow-x-auto rounded-2xl border border-black/[0.08] dark:border-white/10"
-    >
-      <table className="w-full min-w-[560px] border-collapse text-sm">
-        <thead>
-          <tr className="border-b border-black/[0.08] dark:border-white/10">
-            <th className="px-4 py-3 text-left font-bold text-black/60 dark:text-white/60">
-              {"O'quvchi"}
-            </th>
-            {LEAGUE_WEEKS.map((w) => (
-              <th
-                key={w}
-                className="border-l border-black/[0.08] px-2 py-3 text-center font-bold text-black/50 dark:border-white/10 dark:text-white/50"
-              >
-                {w}
-              </th>
-            ))}
-            <th className="border-l border-black/[0.08] px-4 py-3 text-center font-bold text-black/60 dark:text-white/60">
-              {"Jami"}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {LEAGUE_DATA.map((row, i) => {
-            const zebra = i % 2 === 1;
-            const delay = Math.min(i * 35, 500);
-            const medal =
-              i === 0
-                ? "bg-amber-400/25 text-amber-700 dark:text-amber-400"
-                : i === 1
-                  ? "bg-slate-300/40 text-slate-600 dark:text-slate-300"
-                  : i === 2
-                    ? "bg-orange-400/25 text-orange-700 dark:text-orange-400"
-                    : "text-black/30 dark:text-white/25";
-            return (
-              <tr
-                key={row.name}
-                className={`border-b border-black/[0.05] dark:border-white/5 ${zebra ? "bg-[#EFEDE8] dark:bg-[#111113]" : ""}`}
-                style={{
-                  opacity: visible ? 1 : 0,
-                  transform: visible ? "translateX(0)" : "translateX(-14px)",
-                  transition: `opacity .5s ease ${delay}ms, transform .5s ease ${delay}ms`,
-                }}
-              >
-                <td className="whitespace-nowrap px-4 py-2.5">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold transition-transform duration-300 hover:scale-125 ${medal}`}
-                    >
-                      {i + 1}
-                    </span>
-                    <span className="font-semibold text-black/80 dark:text-white/80">
-                      {row.name}
-                    </span>
-                  </div>
-                </td>
-                {row.weeks.map((weekValues, wi) => (
-                  <td
-                    key={wi}
-                    className="border-l border-black/[0.05] px-2 py-2 text-center dark:border-white/5"
-                  >
-                    <WeekCell value={weekTotal(weekValues)} />
-                  </td>
-                ))}
-                <td className="border-l border-black/[0.08] px-4 py-2.5 text-center font-display text-base font-bold dark:border-white/10">
-                  {row.total}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
     </div>
   );
 }
@@ -1285,13 +949,15 @@ export default function IntroPage() {
         <h1 className="font-display max-w-3xl text-[2.6rem] font-bold leading-[1.05] sm:text-6xl md:text-[5.2rem]">
           {"Salohiyatingizni yangi bosqichga olib chiqing"
             .split(" ")
-            .map((w, i) => (
-              <span
-                key={i}
-                className="word-up mr-3"
-                style={{ animationDelay: `${i * 0.09}s` }}
-              >
-                {w}
+            .map((w, i, arr) => (
+              <span key={i}>
+                <span
+                  className="word-up inline-block"
+                  style={{ animationDelay: `${i * 0.09}s` }}
+                >
+                  {w}
+                </span>
+                {i < arr.length - 1 ? " " : ""}
               </span>
             ))}
         </h1>
@@ -1346,7 +1012,9 @@ export default function IntroPage() {
             <img
               key={i}
               src={p.logo}
-              alt={p.name}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
               className="h-14 max-w-[140px] object-contain opacity-70 grayscale brightness-0 transition-all duration-300 hover:scale-105 hover:opacity-100 dark:invert dark:opacity-70 dark:hover:opacity-100 md:h-16"
             />
           ))}
@@ -1518,56 +1186,6 @@ export default function IntroPage() {
               →
             </span>
           </MagneticButton>
-        </div>
-      </section>
-
-      {/* REYTING */}
-      <section
-        id="reyting"
-        className="relative z-10 mx-auto max-w-6xl px-6 py-32"
-      >
-        <Tilt3D>
-          <SectionHeader
-            kicker="Liga"
-            title="English Learning League"
-            subtitle="Liga har hafta o'quvchining o'zlashtirishini ota-onaga shaffof ko'rsatadi: qaysi yo'nalishda o'sgan, qayerda orqada qolgan — hammasi ochiq jadvalda."
-          />
-        </Tilt3D>
-
-        <LeagueTable />
-
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-black/45 dark:text-white/40">
-          <LegendDot colorClass="bg-emerald-500/70" label="100%" />
-          <LegendDot colorClass="bg-amber-500/70" label="50%" />
-          <LegendDot colorClass="bg-red-500/70" label="0%" />
-          <LegendDot colorClass="bg-black/10 dark:bg-white/10" label="--" />
-        </div>
-
-        <div className="mt-10 grid gap-4 sm:grid-cols-3">
-          {[
-            {
-              t: "1 vazifa = 20 ball",
-              d: "Haftada 5 ta vazifa bor: Writing, Vocabulary, Reading, Speaking va Random speaking. Hammasi bajarilsa — 100 ball.",
-            },
-            {
-              t: "Haftalik o'zlashtirish",
-              d: "Yashil katak — vazifa bajarilgan, ya'ni mavzu o'zlashtirilgan. Bo'sh katak — hali ishlash kerak.",
-            },
-            {
-              t: "Muddat muhim",
-              d: "Vazifa hafta ichida bajarilishi kerak. Keyin bajarilgan ish keyingi haftaning balliga qo'shilmaydi.",
-            },
-          ].map((x) => (
-            <ShineCard key={x.t} className="h-full p-5">
-              <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                <span className="font-display text-sm font-bold">{x.t}</span>
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-black/50 dark:text-white/45">
-                {x.d}
-              </p>
-            </ShineCard>
-          ))}
         </div>
       </section>
 

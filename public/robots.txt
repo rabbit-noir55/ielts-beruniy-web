@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin
+Disallow: /results/
+Disallow: /api/
+Disallow: /settings
+Disallow: /account
+Disallow: /complete-profile
+
+Sitemap: https://ieltsberuniy.uz/sitemap.xml

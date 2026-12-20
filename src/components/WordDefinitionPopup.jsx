@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { fetchDefinition } from "../utils/dictionary";
+import DictionaryDefinition from "./DictionaryDefinition";
 
 const WordDefinitionPopup = ({ word, position, onClose, isDark }) => {
   const [data, setData] = useState(null);
@@ -11,35 +13,31 @@ const WordDefinitionPopup = ({ word, position, onClose, isDark }) => {
   useEffect(() => {
     if (!word) return;
     let cancelled = false;
+    const controller = new AbortController();
     setLoading(true);
     setError(null);
     setData(null);
 
-    fetch(`/dict?sp=${encodeURIComponent(word)}&md=d&max=1`)
-      .then((r) => r.json())
-      .then((json) => {
+    fetchDefinition(word, controller.signal)
+      .then((result) => {
         if (cancelled) return;
-        if (Array.isArray(json) && json.length > 0 && json[0].defs?.length) {
-          setData(json[0]);
-        } else {
-          setError("No definition found");
-        }
+        setData(result);
         setLoading(false);
       })
-      .catch(() => {
-        if (!cancelled) {
-          setError("No definition found");
-          setLoading(false);
-        }
+      .catch((err) => {
+        if (cancelled || err?.name === "AbortError") return;
+        setError("No definition found");
+        setLoading(false);
       });
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, [word]);
 
   useEffect(() => {
-    const handleEsc = (e) => {
+    const handleKey = (e) => {
       if (e.key === "Escape") onClose();
     };
     const handleClickOutside = (e) => {
@@ -47,77 +45,64 @@ const WordDefinitionPopup = ({ word, position, onClose, isDark }) => {
         onClose();
       }
     };
-    document.addEventListener("mousedown", handleEsc);
+    document.addEventListener("keydown", handleKey);
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener("mousedown", handleEsc);
+      document.removeEventListener("keydown", handleKey);
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [onClose]);
 
-  const left = Math.max(10, Math.min(position.x, window.innerWidth - 320));
-  const popupTop = Math.min(position.y + 24, window.innerHeight - 340);
-
-  const parseDefs = (defs) =>
-    (defs || []).map((d) => {
-      const [pos, ...rest] = d.split("\t");
-      return { pos, text: rest.join("\t") };
-    });
+  const popupWidth = Math.min(360, Math.max(260, window.innerWidth - 16));
+  const left = Math.max(
+    8,
+    Math.min(position.x - popupWidth / 2, window.innerWidth - popupWidth - 8),
+  );
+  const popupTop = Math.max(
+    8,
+    Math.min(position.y + 16, window.innerHeight - 320),
+  );
 
   return (
     <div
       ref={popupRef}
-      className={`fixed z-[200] w-72 max-h-[300px] flex flex-col rounded-xl shadow-2xl border qz-anim-pop-in ${
+      className={`fixed z-[200] flex max-h-[min(380px,70vh)] flex-col overflow-hidden rounded-2xl border shadow-2xl qz-anim-pop-in ${
         isDark ? "border-white/15 bg-[#1a1a1f]" : "border-black/10 bg-white"
       }`}
-      style={{ left, top: popupTop }}
+      style={{ left, top: popupTop, width: popupWidth }}
     >
-      <div className="flex items-center justify-between px-4 pt-3 pb-2 border-b shrink-0" style={{ borderColor: isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)" }}>
-        <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+      <div
+        className="flex shrink-0 items-center justify-between border-b px-4 py-2.5"
+        style={{
+          borderColor: isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)",
+        }}
+      >
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
           Dictionary
         </span>
         <button
+          type="button"
           onClick={onClose}
-          className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
+          aria-label="Close"
+          className="rounded-lg p-1 hover:bg-black/10 dark:hover:bg-white/10"
         >
           <FontAwesomeIcon icon={faXmark} className="text-xs" />
         </button>
       </div>
 
-      <div className="overflow-y-auto px-4 py-3 min-h-0 flex-1">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
         {loading && (
-          <div className="flex items-center justify-center py-4">
-            <FontAwesomeIcon
-              icon={faSpinner}
-              spin
-              className="text-[var(--accent)]"
-            />
+          <div className="flex items-center justify-center py-5">
+            <FontAwesomeIcon icon={faSpinner} spin className="text-[var(--accent)]" />
           </div>
         )}
-
         {error && (
           <p className={`text-sm ${isDark ? "text-white/50" : "text-black/50"}`}>
             {error}
           </p>
         )}
-
         {data && (
-          <div>
-            <p className="text-base font-bold mb-2">{data.word}</p>
-            {parseDefs(data.defs).map((d, i) => (
-              <p
-                key={i}
-                className={`text-sm leading-relaxed mb-2 last:mb-0 ${
-                  isDark ? "text-white/70" : "text-black/70"
-                }`}
-              >
-                <span className="text-[var(--accent)] font-semibold text-xs mr-1">
-                  {d.pos}
-                </span>
-                {d.text}
-              </p>
-            ))}
-          </div>
+          <DictionaryDefinition data={data} isDark={isDark} compact />
         )}
       </div>
     </div>

@@ -14,21 +14,21 @@ export const adminSummary = () => request("/admin/summary/");
 export const adminStudents = (params) => request(`/admin/students/${qs(params)}`);
 export const adminStudentAction = (id, body) =>
   request(`/admin/students/${id}/action/`, { method: "POST", body });
+export const adminStudentBulkAction = (ids, body) =>
+  request("/admin/students/bulk/", { method: "POST", body: { ids, ...body } });
 
 export const adminGroups = () => request("/admin/groups/");
 export const adminGroupSave = (body) =>
   request("/admin/groups/", { method: "POST", body });
 export const adminGroupDelete = (id) =>
   request(`/admin/groups/${id}/delete/`, { method: "POST", body: {} });
+export const adminGroupLeaguePreview = (url) =>
+  request(`/admin/groups/league-preview/?url=${encodeURIComponent(url || "")}`);
 
 export const adminAttendanceToday = (groupId) =>
   request(`/admin/attendance/today/${qs({ group: groupId })}`);
 export const adminAttendanceMark = (student) =>
   request("/admin/attendance/mark/", { method: "POST", body: { student } });
-
-export const adminLeague = () => request("/admin/league/");
-export const adminLeagueAction = (body) =>
-  request("/admin/league/", { method: "POST", body });
 
 export const adminMocks = () => request("/admin/mocks/");
 export const adminMockDetail = (id, source) =>
@@ -59,10 +59,6 @@ export const adminStudentDetail = (id) => request(`/admin/students/${id}/detail/
 export const adminAttendanceScanLog = (date) =>
   request(`/admin/attendance/scan-log/${qs({ date })}`);
 export const adminAttendanceQr = () => request("/admin/attendance/qr/");
-
-export const adminLeagueChecks = () => request("/admin/league/checks/");
-export const adminLeagueCheckToggle = (student, skill, pin) =>
-  request("/admin/league/checks/", { method: "POST", body: { student, skill, pin } });
 
 export const adminAIProviders = () => request("/admin/ai/providers/");
 export const adminAIProviderSave = (body) =>

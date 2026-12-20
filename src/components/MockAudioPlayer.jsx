@@ -198,7 +198,7 @@ const MockAudioPlayer = React.memo(function MockAudioPlayer({
       {ToggleBtn}
       {/* ===== MOBILE: bottom bar ===== */}
       {visible && (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-[999] bg-[#0A0A0B]/95 backdrop-blur-xl border-t border-white/10 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <div className="md:hidden fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom))] left-0 right-0 z-[999] bg-[#0A0A0B]/95 backdrop-blur-xl border-t border-white/10 px-3 pt-2 pb-2 shadow-[0_-8px_24px_rgba(0,0,0,0.25)]">
           {mockMode ? (
             <>
               <div className="flex items-center gap-2 mb-1.5">

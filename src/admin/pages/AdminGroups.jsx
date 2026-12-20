@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   adminGroupDelete,
+  adminGroupLeaguePreview,
   adminGroupSave,
   adminGroups,
   adminTelegramChats,
@@ -19,6 +20,7 @@ const EMPTY_FORM = {
   description: "",
   telegram_chat: "",
   telegram_auto_sync: true,
+  competition_url: "",
 };
 
 function slugify(value) {
@@ -39,6 +41,7 @@ export default function AdminGroups({ isDark }) {
   const [saving, setSaving] = useState(false);
   const [del, setDel] = useState(null);
   const [tgChats, setTgChats] = useState([]);
+  const [preview, setPreview] = useState(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -62,10 +65,12 @@ export default function AdminGroups({ isDark }) {
   }, []);
 
   function openNew() {
+    setPreview(null);
     setForm({ ...EMPTY_FORM });
   }
 
   function openEdit(g) {
+    setPreview(null);
     setForm({
       id: g.id,
       name: g.name,
@@ -76,6 +81,7 @@ export default function AdminGroups({ isDark }) {
       description: g.description || "",
       telegram_chat: g.telegram_chats?.[0]?.id || "",
       telegram_auto_sync: g.telegram_chats?.[0]?.auto_sync ?? true,
+      competition_url: g.competition_url || "",
     });
   }
 
@@ -83,8 +89,24 @@ export default function AdminGroups({ isDark }) {
     setForm((f) => {
       const next = { ...f, [key]: value };
       if (key === "name" && !f.id) next.slug = slugify(value);
+      if (key === "competition_url") setPreview(null);
       return next;
     });
+  }
+
+  async function checkLeague() {
+    const url = (form?.competition_url || "").trim();
+    if (!url) {
+      setPreview({ error: "Avval jadval havolasini kiriting." });
+      return;
+    }
+    setPreview({ loading: true });
+    try {
+      const data = await adminGroupLeaguePreview(url);
+      setPreview({ data });
+    } catch (e) {
+      setPreview({ error: e.message || "Jadvalni tekshirib bo'lmadi" });
+    }
   }
 
   async function save() {
@@ -174,6 +196,9 @@ export default function AdminGroups({ isDark }) {
                       TG: {g.telegram_chats[0].title || g.telegram_chats[0].chat_id}
                     </Badge>
                   )}
+                  <Badge isDark={isDark} tone={g.competition_url ? "green" : "neutral"}>
+                    {g.competition_url ? "Liga jadvali bor" : "Liga jadvali yo'q"}
+                  </Badge>
                 </div>
               </div>
 
@@ -217,6 +242,16 @@ export default function AdminGroups({ isDark }) {
                 <Btn isDark={isDark} onClick={() => openEdit(g)}>
                   Tahrirlash
                 </Btn>
+                <Link
+                  to={`/admin/students?group=${g.id}`}
+                  className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-3.5 text-xs font-bold transition ${
+                    isDark
+                      ? "border-white/15 text-white/70 hover:bg-white/5 hover:text-white"
+                      : "border-black/15 text-black/65 hover:bg-black/5 hover:text-black"
+                  }`}
+                >
+                  O'quvchilar
+                </Link>
                 <Btn isDark={isDark} variant="danger" onClick={() => setDel(g)}>
                   O'chirish
                 </Btn>
@@ -322,6 +357,40 @@ export default function AdminGroups({ isDark }) {
                 />
                 Saytga avtomatik biriktirish
               </label>
+            )}
+            <Field
+              isDark={isDark}
+              label="Competition jadvali (Google Sheets)"
+              hint="Guruhning o'z liga jadvali havolasi. Google Sheets ochiq bo'lishi kerak; bo'lim (gid) ham saqlanadi."
+            >
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="url"
+                  value={form.competition_url}
+                  onChange={(e) => set("competition_url", e.target.value)}
+                  placeholder="https://docs.google.com/spreadsheets/d/.../edit?gid=..."
+                  className={inputCls(isDark)}
+                />
+                <Btn
+                  isDark={isDark}
+                  disabled={!form.competition_url || preview?.loading}
+                  onClick={checkLeague}
+                >
+                  {preview?.loading ? "Tekshirilmoqda…" : "Tekshirish"}
+                </Btn>
+              </div>
+            </Field>
+            {preview?.error && (
+              <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-500">
+                {preview.error}
+              </p>
+            )}
+            {preview?.data && (
+              <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-600 dark:text-emerald-400">
+                ✓ Jadval ochildi: {preview.data.rows} o'quvchi · {preview.data.weeks} hafta ·{" "}
+                {preview.data.columns} ustun
+                {preview.data.subtitle ? ` · ${preview.data.subtitle}` : ""}
+              </p>
             )}
             <Field isDark={isDark} label="Tavsif">
               <textarea

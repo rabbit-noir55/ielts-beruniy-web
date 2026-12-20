@@ -773,3 +773,43 @@ body {
 .dark .intro-orb-soft {
   background: rgba(255, 255, 255, 0.04);
 }
+
+
+/* ============================================================
+   MOBILE POLISH — telefonlarda yagona, ixcham va didli ko'rinish
+   ============================================================ */
+body {
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (max-width: 767px) {
+  /* Sahifa ildizidagi ortiqcha yuqori bo'shliqni kamaytirish:
+     header balandligi MainLayout tomonidan allaqachon hisobga olinadi. */
+  .app-page-container > * {
+    padding-top: 1rem !important;
+  }
+  /* Kichik ekranda tugmalar bir-biriga yopishmasin */
+  .app-page-container button,
+  .app-page-container a {
+    touch-action: manipulation;
+  }
+  /* Gorizontal suriladigan jadvallar uchun yumshoq chekka */
+  .app-page-container .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .admin-shell main .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .admin-shell input,
+  .admin-shell select,
+  .admin-shell textarea {
+    font-size: 16px;
+  }
+  .admin-shell h1 {
+    line-height: 1.2;
+  }
+}

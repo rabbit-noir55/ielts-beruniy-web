@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { adminGroups, adminStudentAction, adminStudentDetail, adminStudents } from "../adminApi";
+import { adminGroups, adminStudentAction, adminStudentBulkAction, adminStudentDetail, adminStudents } from "../adminApi";
 import { Badge, Btn, Empty, ErrorBox, Modal, Panel, SkeletonRows, Spinner, Th } from "../ui";
 import { inputCls } from "../formStyles";
 
@@ -7,10 +7,18 @@ export default function AdminStudents({ isDark }) {
   const [data, setData] = useState({ students: [], total: 0 });
   const [groups, setGroups] = useState([]);
   const [q, setQ] = useState("");
-  const [group, setGroup] = useState("");
+  const [group, setGroup] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get("group") || "";
+    } catch {
+      return "";
+    }
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [selected, setSelected] = useState(() => new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const [del, setDel] = useState(null);
   const [detail, setDetail] = useState(null);
@@ -69,6 +77,32 @@ export default function AdminStudents({ isDark }) {
     await act(student, { action: "delete" });
   }
 
+  function toggleSelect(id) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function bulkAction(action, extra = {}) {
+    const ids = [...selected];
+    if (!ids.length) return;
+    if (action === "delete" && !window.confirm(`${ids.length} ta o'quvchini o'chirishni tasdiqlaysizmi?`)) return;
+    setBulkBusy(true);
+    setError("");
+    try {
+      await adminStudentBulkAction(ids, { action, ...extra });
+      setSelected(new Set());
+      await load();
+    } catch (e) {
+      setError(e.message || "Ommaviy amal bajarilmadi");
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
   const muted = isDark ? "text-white/40" : "text-black/40";
 
   const filteredStudents = useMemo(
@@ -86,6 +120,23 @@ export default function AdminStudents({ isDark }) {
     () => data.students.filter((s) => !s.group_id).length,
     [data.students]
   );
+  const visibleSelected = useMemo(
+    () => filteredStudents.filter((s) => selected.has(s.id)),
+    [filteredStudents, selected]
+  );
+  const allVisibleSelected =
+    filteredStudents.length > 0 && visibleSelected.length === filteredStudents.length;
+  const toggleSelectAll = () => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (allVisibleSelected) {
+        filteredStudents.forEach((s) => next.delete(s.id));
+      } else {
+        filteredStudents.forEach((s) => next.add(s.id));
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -93,7 +144,7 @@ export default function AdminStudents({ isDark }) {
         <div>
           <h1 className="text-xl font-extrabold tracking-tight">O'quvchilar</h1>
           <p className={`mt-1 text-xs ${muted}`}>
-            {data.total} ta o'quvchi · guruh, examiner va bloklashni boshqaring
+            {data.total} ta o'quvchi · guruh va bloklashni boshqaring
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -152,6 +203,49 @@ export default function AdminStudents({ isDark }) {
       </div>
 
       <Panel isDark={isDark}>
+        <div className={`flex flex-wrap items-center gap-2 border-b px-3 py-2.5 sm:px-4 ${isDark ? "border-white/[0.07]" : "border-black/[0.07]"}`}>
+          <label className="mr-1 inline-flex cursor-pointer items-center gap-2 text-xs font-bold">
+            <input
+              type="checkbox"
+              checked={allVisibleSelected}
+              onChange={toggleSelectAll}
+              disabled={!filteredStudents.length || loading}
+              className="h-4 w-4 accent-[var(--accent)]"
+            />
+            Hammasini tanlash
+          </label>
+          <span className={`text-xs ${muted}`}>{selected.size} tanlandi</span>
+          <div className="ml-auto flex flex-wrap items-center gap-1.5">
+            <select
+              value=""
+              disabled={!selected.size || bulkBusy}
+              onChange={(e) => {
+                if (e.target.value) {
+                  bulkAction("group", { group: e.target.value === "__none__" ? null : e.target.value });
+                }
+              }}
+              aria-label="Tanlanganlarni guruhga biriktirish"
+              className={`${inputCls(isDark)} w-auto min-w-[160px] py-1.5 text-xs`}
+            >
+              <option value="">Guruhga biriktirish…</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>{g.name}</option>
+              ))}
+              <option value="__none__">Guruhdan chiqarish</option>
+            </select>
+            <Btn isDark={isDark} disabled={!selected.size || bulkBusy} onClick={() => bulkAction("block")}>
+              Bloklash
+            </Btn>
+            <Btn isDark={isDark} disabled={!selected.size || bulkBusy} onClick={() => bulkAction("unblock")}>
+              Blokdan chiqarish
+            </Btn>
+            {selected.size > 0 && (
+              <Btn isDark={isDark} onClick={() => setSelected(new Set())}>
+                Bekor qilish
+              </Btn>
+            )}
+          </div>
+        </div>
         {loading ? (
           <SkeletonRows isDark={isDark} />
         ) : !filteredStudents.length ? (
@@ -162,13 +256,22 @@ export default function AdminStudents({ isDark }) {
           <ul className={`divide-y ${isDark ? "divide-white/[0.07]" : "divide-black/[0.07]"}`}>
             {filteredStudents.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 font-semibold">
-                    {s.name}
-                    {s.is_blocked && <Badge isDark={isDark} tone="red">Bloklangan</Badge>}
-                  </div>
-                  <div className={`text-[11px] ${muted}`}>{s.email}</div>
-                </div>
+                <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={selected.has(s.id)}
+                    onChange={() => toggleSelect(s.id)}
+                    aria-label={`${s.name}ni tanlash`}
+                    className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
+                  />
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-2 font-semibold">
+                      {s.name}
+                      {s.is_blocked && <Badge isDark={isDark} tone="red">Bloklangan</Badge>}
+                    </span>
+                    <span className={`block text-[11px] ${muted}`}>{s.email}</span>
+                  </span>
+                </label>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <select
                     value=""
@@ -198,6 +301,15 @@ export default function AdminStudents({ isDark }) {
             <table className="w-full min-w-[720px] border-collapse text-sm">
               <thead>
                 <tr className={isDark ? "bg-white/[0.03]" : "bg-black/[0.02]"}>
+                  <Th className="w-10">
+                    <input
+                      type="checkbox"
+                      checked={allVisibleSelected}
+                      onChange={toggleSelectAll}
+                      aria-label="Barcha ko'rinadigan o'quvchilarni tanlash"
+                      className="h-4 w-4 accent-[var(--accent)]"
+                    />
+                  </Th>
                   <Th>O'quvchi</Th>
                   <Th>Guruh</Th>
                   <Th>Holat</Th>
@@ -212,6 +324,15 @@ export default function AdminStudents({ isDark }) {
                       isDark ? "border-white/[0.07] hover:bg-white/[0.02]" : "border-black/[0.07] hover:bg-black/[0.02]"
                     }`}
                   >
+                    <td className="px-3 py-2.5">
+                      <input
+                        type="checkbox"
+                        checked={selected.has(s.id)}
+                        onChange={() => toggleSelect(s.id)}
+                        aria-label={`${s.name}ni tanlash`}
+                        className="h-4 w-4 accent-[var(--accent)]"
+                      />
+                    </td>
                     <td className="px-3 py-2.5">
                       <div className="font-semibold">{s.name}</div>
                       <div className={`text-[11px] ${muted}`}>{s.email}</div>
@@ -238,7 +359,6 @@ export default function AdminStudents({ isDark }) {
                         ) : (
                           <Badge isDark={isDark} tone="green">Faol</Badge>
                         )}
-                        {s.is_examiner && <Badge isDark={isDark} tone="accent">Examiner</Badge>}
                       </div>
                     </td>
                     <td className="px-3 py-2.5">
@@ -259,24 +379,6 @@ export default function AdminStudents({ isDark }) {
                         >
                           {s.is_blocked ? "Blokdan chiqarish" : "Bloklash"}
                         </Btn>
-                        <Btn
-                          isDark={isDark}
-                          disabled={busyId === s.id}
-                          onClick={() =>
-                            act(s, { action: "examiner", value: !s.is_examiner })
-                          }
-                        >
-                          {s.is_examiner ? "Examinerni o'chirish" : "Examiner qilish"}
-                        </Btn>
-                        {s.is_examiner && (
-                          <Btn
-                            isDark={isDark}
-                            disabled={busyId === s.id}
-                            onClick={() => act(s, { action: "reset_pin" })}
-                          >
-                            PINni tozalash
-                          </Btn>
-                        )}
                         <Btn
                           isDark={isDark}
                           variant="danger"

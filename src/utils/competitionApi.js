@@ -1,24 +1,12 @@
 import { request } from "./api";
 
-export function getLeaderboard(week = "active") {
-  return request(`/competition/leaderboard/?week=${encodeURIComponent(week)}`);
+/** Guruhning Competition Excel/Google Sheet jadvali. */
+export function getLeagueTable(groupId) {
+  const qs = groupId ? `?group=${encodeURIComponent(groupId)}` : "";
+  return request(`/competition/table/${qs}`);
 }
 
-export function getWeeks() {
-  return request("/competition/weeks/");
-}
-
-export function toggleCheck({ student, skill, week, pin, webauthn, authMethod }) {
-  const body = {
-    student,
-    skill,
-    week,
-    auth_method: authMethod || (webauthn ? "biometric" : "pin"),
-  };
-  if (pin) body.pin = pin;
-  if (webauthn) body.webauthn = webauthn;
-  return request("/competition/toggle/", {
-    method: "POST",
-    body,
-  });
+/** Admin: guruh liga jadvali havolasini oldindan tekshirish. */
+export function previewLeagueUrl(url) {
+  return request(`/admin/groups/league-preview/?url=${encodeURIComponent(url || "")}`);
 }

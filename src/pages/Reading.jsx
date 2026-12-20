@@ -102,6 +102,15 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
   const [normalTimerRunning, setNormalTimerRunning] = useState(false);
   const [visitedQuestions, setVisitedQuestions] = useState(new Set());
   const isOurMock = isOurMockRoute === true;
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 768,
+  );
+  const [mobileTab, setMobileTab] = useState("passage");
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => {
     partStartedAtRef.current = Date.now();
@@ -123,7 +132,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
   // AudioPlayer.jsx bilan bir xil drag mexanizmi.
   const [controlPosition, setControlPosition] = useState(() => {
     if (typeof window !== "undefined" && window.innerWidth < 768) {
-      return { x: 12, y: Math.max(HEADER_SAFE_Y, window.innerHeight - 170) };
+      return { x: 12, y: Math.max(HEADER_SAFE_Y, window.innerHeight - 215) };
     }
     return { x: 20, y: HEADER_SAFE_Y };
   });
@@ -1322,7 +1331,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
     <div
       data-ai="reading-page"
       data-ai-label="Reading Practice sahifasi"
-      className={`h-screen flex flex-col pb-14 md:pb-0 qz-anim-fade-in ${isDark ? "bg-[#141416] text-[#F5F5F5]" : "bg-white text-[#17171A]"}`}
+      className={`h-[calc(100dvh-7.25rem)] md:h-screen flex flex-col pb-0 qz-anim-fade-in ${isDark ? "bg-[#141416] text-[#F5F5F5]" : "bg-white text-[#17171A]"}`}
     >
       <ListeningAnimations />
 
@@ -1365,7 +1374,36 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
         </span>
       </div>
 
+      <div className={`md:hidden mx-3 mt-2 flex items-center gap-1 rounded-xl border p-1 ${isDark ? "border-white/10 bg-white/[0.04]" : "border-black/[0.08] bg-black/[0.03]"}`}>
+        <button
+          type="button"
+          onClick={() => {
+            setMobileTab("passage");
+            setPassageVisible(true);
+          }}
+          className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold transition ${
+            mobileTab === "passage" && passageVisible
+              ? "bg-[var(--accent)] text-[var(--accent-contrast)]"
+              : isDark ? "text-white/55" : "text-black/55"
+          }`}
+        >
+          {"Passage"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileTab("questions")}
+          className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold transition ${
+            mobileTab === "questions" || !passageVisible
+              ? "bg-[var(--accent)] text-[var(--accent-contrast)]"
+              : isDark ? "text-white/55" : "text-black/55"
+          }`}
+        >
+          {"Questions"}
+        </button>
+      </div>
+
       <main ref={mainRef} className="flex flex-col md:flex-row flex-1 md:overflow-hidden overflow-y-auto relative">
+        {(!isMobile || (mobileTab === "passage" && passageVisible)) && (
         <ReadingPassagePanel
           isDark={isDark}
           passageVisible={passageVisible}
@@ -1379,13 +1417,14 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
           handleTextSelection={handleTextSelection}
           handleAnnotatedClick={handleAnnotatedClick}
           allQuestionIdsSet={allQuestionIdsSet}
-          widthPercent={splitRatio}
+          widthPercent={isMobile ? 100 : splitRatio}
           skimActive={skimActive}
           skimWordIndex={skimWordIndex}
           mockMode={mockMode}
         />
+        )}
 
-        {!passageVisible && (
+        {!passageVisible && !isMobile && (
           <button
             onClick={() => setPassageVisible(true)}
             title={"Show passage"}
@@ -1412,6 +1451,7 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
           />
         )}
 
+        {(!isMobile || mobileTab === "questions" || !passageVisible) && (
         <ReadingQuestionsPanel
           isDark={isDark}
           questions={questions}
@@ -1424,8 +1464,9 @@ const IELTSReading = ({ theme, isOurMockRoute }) => {
           getCorrectAnswer={getCorrectAnswer}
           onClearAnswers={mockMode ? undefined : clearAllAnswers}
           onClearAnnotations={mockMode ? undefined : clearAllAnnotations}
-          widthPercent={passageVisible ? 100 - splitRatio : 100}
+          widthPercent={isMobile ? 100 : passageVisible ? 100 - splitRatio : 100}
         />
+        )}
       </main>
 
       <footer

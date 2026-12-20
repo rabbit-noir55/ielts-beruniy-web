@@ -7,6 +7,8 @@ import {
   faClock,
   faTrash,
 } from "@fortawesome/free-solid-svg-icons";
+import { fetchDefinition } from "../utils/dictionary";
+import DictionaryDefinition from "../components/DictionaryDefinition";
 
 const HISTORY_KEY = "dict_search_history";
 const MAX_HISTORY = 20;
@@ -34,46 +36,31 @@ function DictionaryPage({ theme }) {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
   }, [history]);
 
-  const search = (word) => {
+  const search = async (word) => {
     const w = (word || query).trim();
     if (!w) return;
     setQuery(w);
     setLoading(true);
     setError(null);
     setData(null);
-
-    fetch(`/dict?sp=${encodeURIComponent(w)}&md=d&max=1`)
-      .then((r) => r.json())
-      .then((json) => {
-        if (Array.isArray(json) && json.length > 0 && json[0].defs?.length) {
-          setData(json[0]);
-          setHistory((prev) => {
-            const filtered = prev.filter(
-              (h) => h.toLowerCase() !== w.toLowerCase()
-            );
-            return [w, ...filtered].slice(0, MAX_HISTORY);
-          });
-        } else {
-          setError("No definition found");
-        }
-        setLoading(false);
-      })
-      .catch(() => {
-        setError("No definition found");
-        setLoading(false);
+    try {
+      const result = await fetchDefinition(w);
+      setData(result);
+      setHistory((prev) => {
+        const filtered = prev.filter((h) => h.toLowerCase() !== w.toLowerCase());
+        return [w, ...filtered].slice(0, MAX_HISTORY);
       });
+    } catch {
+      setError("No definition found");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const clearHistory = () => {
     setHistory([]);
     localStorage.removeItem(HISTORY_KEY);
   };
-
-  const parseDefs = (defs) =>
-    (defs || []).map((d) => {
-      const [pos, ...rest] = d.split("\t");
-      return { pos, text: rest.join("\t") };
-    });
 
   const inputCls = `w-full rounded-xl border px-4 py-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition ${
     isDark
@@ -160,20 +147,7 @@ function DictionaryPage({ theme }) {
                   : "border-black/10 bg-black/[0.03]"
               }`}
             >
-              <p className="text-lg font-bold mb-3">{data.word}</p>
-              {parseDefs(data.defs).map((d, i) => (
-                <p
-                  key={i}
-                  className={`text-sm leading-relaxed mb-2 last:mb-0 ${
-                    isDark ? "text-white/70" : "text-black/70"
-                  }`}
-                >
-                  <span className="text-[var(--accent)] font-semibold text-xs mr-1 uppercase">
-                    {d.pos}
-                  </span>
-                  {d.text}
-                </p>
-              ))}
+              <DictionaryDefinition data={data} isDark={isDark} />
             </div>
           )}
 

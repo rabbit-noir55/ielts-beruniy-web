@@ -10,25 +10,15 @@ import {
   getTelegramStatus,
   getUser,
   isAuthenticated,
-  refreshUser,
   releaseDevice,
   saveTelegramContact,
   setBackgroundImage,
-  setPin,
   setSettings,
   updateProfile,
 } from "../utils/api";
-import {
-  biometricErrorMessage,
-  isBiometricAvailable,
-  registerBiometricDevice,
-  removeBiometricDevice,
-} from "../utils/webauthn";
 import { restartOnboarding } from "../utils/onboarding";
 import {
   Database,
-  Fingerprint,
-  KeyRound,
   LifeBuoy,
   Palette,
   Send,
@@ -84,8 +74,6 @@ const SECTION_ICONS = {
   Profile: User,
   Security: ShieldCheck,
   Qurilma: Smartphone,
-  "Examiner PIN": KeyRound,
-  "Biometrik tasdiqlash": Fingerprint,
   "Telegram bog'lash": Send,
   "Preset Themes": Palette,
   "Accent Rang": Palette,
@@ -143,11 +131,6 @@ function SettingsHero({ user, isDark }) {
         {user?.group_detail?.name && (
           <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${isDark ? "bg-white/[0.07] text-white/55" : "bg-black/[0.05] text-black/50"}`}>
             {user.group_detail.name}
-          </span>
-        )}
-        {user?.is_examiner && (
-          <span className="rounded-full bg-[var(--accent)]/12 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--accent)]">
-            Examiner
           </span>
         )}
       </div>
@@ -261,17 +244,6 @@ export default function Settings({ theme, toggleTheme, themeId, setThemeId, radi
   const [googleCredential, setGoogleCredential] = useState("");
   const googleBtnRef = useRef(null);
 
-  const [pinValue, setPinValue] = useState("");
-  const [oldPin, setOldPin] = useState("");
-  const [pinBusy, setPinBusy] = useState(false);
-  const [pinMsg, setPinMsg] = useState({ type: "", text: "" });
-  const [hasPin, setHasPin] = useState(Boolean(getUser()?.has_pin));
-
-  const [bioSupported, setBioSupported] = useState(false);
-  const [hasBiometric, setHasBiometric] = useState(Boolean(user?.has_biometric));
-  const [bioBusy, setBioBusy] = useState(false);
-  const [bioMsg, setBioMsg] = useState({ type: "", text: "" });
-
   const [bgImage, setBgImage] = useState(() => getBackgroundImage());
 
   // Qurilma (bir qurilma — bir hisob)
@@ -296,13 +268,6 @@ export default function Settings({ theme, toggleTheme, themeId, setThemeId, radi
         setTgUsername(data.telegram_username || "");
       })
       .catch(() => {});
-  }, [authed]);
-
-  useEffect(() => {
-    if (!authed) return;
-    isBiometricAvailable()
-      .then(setBioSupported)
-      .catch(() => setBioSupported(false));
   }, [authed]);
 
   useEffect(() => {
@@ -486,61 +451,6 @@ export default function Settings({ theme, toggleTheme, themeId, setThemeId, radi
     }
   };
 
-  const savePin = async (e) => {
-    e.preventDefault();
-    setPinMsg({ type: "", text: "" });
-    if (!/^\d{4}$/.test(pinValue)) {
-      setPinMsg({ type: "error", text: "PIN 4 xonali son bo'lishi kerak." });
-      return;
-    }
-    if (hasPin && !/^\d{4}$/.test(oldPin)) {
-      setPinMsg({ type: "error", text: "Joriy PINni kiriting." });
-      return;
-    }
-    setPinBusy(true);
-    try {
-      await setPin(pinValue, hasPin ? oldPin : undefined);
-      setHasPin(true);
-      setPinValue("");
-      setOldPin("");
-      setPinMsg({ type: "ok", text: "PIN saqlandi." });
-    } catch (err) {
-      setPinMsg({ type: "error", text: err.message || "PIN saqlab bo'lmadi." });
-    } finally {
-      setPinBusy(false);
-    }
-  };
-
-  const enableBiometric = async () => {
-    setBioBusy(true);
-    setBioMsg({ type: "", text: "" });
-    try {
-      await registerBiometricDevice();
-      setHasBiometric(true);
-      await refreshUser();
-      setBioMsg({ type: "ok", text: "Biometrik tasdiqlash yoqildi." });
-    } catch (err) {
-      setBioMsg({ type: "error", text: biometricErrorMessage(err) });
-    } finally {
-      setBioBusy(false);
-    }
-  };
-
-  const disableBiometric = async () => {
-    setBioBusy(true);
-    setBioMsg({ type: "", text: "" });
-    try {
-      await removeBiometricDevice();
-      setHasBiometric(false);
-      await refreshUser();
-      setBioMsg({ type: "ok", text: "Biometrik tasdiqlash o'chirildi." });
-    } catch (err) {
-      setBioMsg({ type: "error", text: err.message || "O'chirib bo'lmadi." });
-    } finally {
-      setBioBusy(false);
-    }
-  };
-
   const clearLocalData = () => {
     clearPendingResults();
     clearBackgroundImage();
@@ -588,12 +498,6 @@ export default function Settings({ theme, toggleTheme, themeId, setThemeId, radi
     { id: "profile", label: "Profil", icon: User },
     { id: "security", label: "Xavfsizlik", icon: ShieldCheck },
     { id: "qurilma", label: "Qurilma", icon: Smartphone },
-    ...(user?.is_examiner
-      ? [
-          { id: "examiner-pin", label: "Examiner PIN", icon: KeyRound },
-          { id: "biometrik-tasdiqlash", label: "Biometrika", icon: Fingerprint },
-        ]
-      : []),
     ...(authed && !isTelegram() && !isInApp()
       ? [{ id: "telegram", label: "Telegram", icon: Send }]
       : []),
@@ -1096,105 +1000,6 @@ export default function Settings({ theme, toggleTheme, themeId, setThemeId, radi
             })()}
           </Section>
 
-          {user?.is_examiner && (
-          <Section title="Examiner PIN">
-            <Notice type={pinMsg.type} text={pinMsg.text} />
-            <Row title="4 xonali PIN" desc="Har baho qo'yishda tasdiqlash uchun. Faqat raqamlar.">
-              <span
-                className={`rounded-full border px-3 py-1 text-[11px] font-bold ${
-                  hasPin
-                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : isDark
-                      ? "border-white/15 text-white/50"
-                      : "border-black/15 text-black/50"
-                }`}
-              >
-                {hasPin ? "✓ O'rnatilgan" : "O'rnatilmagan"}
-              </span>
-            </Row>
-            <form onSubmit={savePin} className="mt-3">
-              {hasPin && (
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={4}
-                  value={oldPin}
-                  onChange={(e) => setOldPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                  placeholder="Joriy PIN"
-                  className={inputCls(isDark)}
-                />
-              )}
-              <input
-                type="password"
-                inputMode="numeric"
-                maxLength={4}
-                value={pinValue}
-                onChange={(e) => setPinValue(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                placeholder="Yangi 4 xonali PIN"
-                className={inputCls(isDark)}
-              />
-              <button type="submit" disabled={pinBusy} className={submitBtnCls}>
-                {pinBusy ? "Saqlanmoqda…" : hasPin ? "PINni yangilash" : "PIN o'rnatish"}
-              </button>
-            </form>
-          </Section>
-          )}
-
-          {user?.is_examiner && (
-          <Section title="Biometrik tasdiqlash">
-            <Notice type={bioMsg.type} text={bioMsg.text} />
-            <Row
-              title="Qurilma biometrikasi"
-              desc="Barmoq izi, yuz yoki Windows Hello. PIN o'rniga ishlatiladi."
-            >
-              <span
-                className={`rounded-full border px-3 py-1 text-[11px] font-bold ${
-                  hasBiometric
-                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : isDark
-                      ? "border-white/15 text-white/50"
-                      : "border-black/15 text-black/50"
-                }`}
-              >
-                {hasBiometric ? "✓ Ulangan" : "Ulanmagan"}
-              </span>
-            </Row>
-            {!bioSupported ? (
-              <p
-                className={`mt-3 text-xs ${
-                  isDark ? "text-white/40" : "text-black/40"
-                }`}
-              >
-                Bu qurilma yoki brauzer biometrik tasdiqlashni qo'llab-quvvatlamaydi — PIN ishlatiladi.
-              </p>
-            ) : (
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={enableBiometric}
-                  disabled={bioBusy}
-                  className={submitBtnCls}
-                >
-                  {bioBusy
-                    ? "Kutilmoqda…"
-                    : hasBiometric
-                      ? "Qayta ulash"
-                      : "Biometrikani yoqish"}
-                </button>
-                {hasBiometric && (
-                  <button
-                    type="button"
-                    onClick={disableBiometric}
-                    disabled={bioBusy}
-                    className="rounded-full border border-red-500/40 px-5 py-2.5 text-sm font-bold text-red-500 transition hover:bg-red-500/10 disabled:opacity-40"
-                  >
-                    O'chirish
-                  </button>
-                )}
-              </div>
-            )}
-          </Section>
-          )}
           <Section title="Yordam">
             <Row
               title="Sayt qo'llanmasi"

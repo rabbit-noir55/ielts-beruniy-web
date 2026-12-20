@@ -5,7 +5,6 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminStudents from "./pages/AdminStudents";
 import AdminGroups from "./pages/AdminGroups";
 import AdminAttendance from "./pages/AdminAttendance";
-import AdminLeague from "./pages/AdminLeague";
 import AdminMocks from "./pages/AdminMocks";
 import AdminCambridgeBooks from "./pages/AdminCambridgeBooks";
 import AdminGames from "./pages/AdminGames";
@@ -39,7 +38,6 @@ const NAV_GROUPS = [
   {
     label: "Tizim",
     items: [
-      { to: "/admin/league", label: "Liga" },
       { to: "/admin/telegram", label: "Telegram" },
       { to: "/admin/ai", label: "AI boshqaruv" },
     ],
@@ -92,7 +90,7 @@ export default function AdminApp({ theme }) {
     }`;
 
   return (
-    <div className={`${isDark ? "dark" : ""} min-h-screen ${isDark ? "bg-[#0A0A0B] text-[#F5F5F5]" : "bg-[#F6F5F2] text-[#17171A]"}`}>
+    <div className={`admin-shell ${isDark ? "dark" : ""} min-h-screen ${isDark ? "bg-[#0A0A0B] text-[#F5F5F5]" : "bg-[#F6F5F2] text-[#17171A]"}`}>
       <div className="mx-auto flex max-w-[1440px]">
         {/* Sidebar */}
         <aside className={`hidden w-64 shrink-0 border-r md:block ${rule}`}>
@@ -194,19 +192,19 @@ export default function AdminApp({ theme }) {
                 </button>
               </span>
             </div>
-            <div className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex snap-x gap-1.5 overflow-x-auto px-3 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {NAV.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold ${
+                    `inline-flex min-h-8 shrink-0 snap-start items-center rounded-full px-3.5 text-[11px] font-bold transition ${
                       isActive
                         ? "bg-[var(--accent)] text-[var(--accent-contrast)]"
                         : isDark
-                          ? "bg-white/[0.05] text-white/55"
-                          : "bg-black/[0.04] text-black/55"
+                          ? "bg-white/[0.06] text-white/60"
+                          : "bg-black/[0.05] text-black/60"
                     }`
                   }
                 >
@@ -216,14 +214,13 @@ export default function AdminApp({ theme }) {
             </div>
           </div>
 
-          <main className="p-4 sm:p-6 lg:p-8">
+          <main className="p-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-5 lg:p-8">
             <div className="mx-auto max-w-[1200px]">
               <Routes>
                 <Route index element={<AdminDashboard isDark={isDark} />} />
                 <Route path="students" element={<AdminStudents isDark={isDark} />} />
                 <Route path="groups" element={<AdminGroups isDark={isDark} />} />
                 <Route path="attendance" element={<AdminAttendance isDark={isDark} />} />
-                <Route path="league" element={<AdminLeague isDark={isDark} />} />
                 <Route path="telegram" element={<AdminTelegram isDark={isDark} />} />
                 <Route path="lessons" element={<AdminLessons isDark={isDark} />} />
                 <Route path="resources" element={<AdminResources isDark={isDark} />} />

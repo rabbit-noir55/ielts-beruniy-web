@@ -207,7 +207,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
 
   return (
     <div
-      className={`relative min-h-screen transition-colors duration-300 ${
+      className={`app-mobile-shell relative min-h-screen transition-colors duration-300 ${
         isDark ? "text-[#F5F5F5]" : "text-[#17171A]"
       }`}
       style={bgImage ? undefined : { backgroundColor: isDark ? "#0A0A0B" : "#F6F5F2" }}
@@ -447,18 +447,18 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
           immersive
             ? ""
             : isReading
-              ? "pt-24 md:pt-24"
-              : "px-2 pt-16 pb-24 sm:px-3 md:pt-24 md:pb-6 lg:px-4"
+              ? ""
+              : "px-0 pb-24 md:px-3 md:pb-6 lg:px-4"
         }`}
       >
         <div
           className={
             immersive || isReading
               ? ""
-              : `rounded-2xl border px-3 py-5 sm:px-4 ${
+              : `app-page-container ${
                   isDark
-                    ? "border-white/10 bg-[#0A0A0B]/60 backdrop-blur-[2px]"
-                    : "border-black/[0.08] bg-[#F6F5F2]/60 backdrop-blur-[2px]"
+                    ? "md:rounded-2xl md:border md:border-white/10 md:bg-[#0A0A0B]/60 md:px-4 md:py-5 md:backdrop-blur-[2px]"
+                    : "md:rounded-2xl md:border md:border-black/[0.08] md:bg-[#F6F5F2]/60 md:px-4 md:py-5 md:backdrop-blur-[2px]"
                 }`
           }
         >
@@ -468,10 +468,10 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
 
       {/* ===== MOBILE BOTTOM TAB BAR ===== */}
       {!immersive && (
-        <nav className={`md:hidden fixed bottom-0 left-0 right-0 z-50 border-t backdrop-blur-xl ${
+        <nav className={`md:hidden fixed bottom-0 left-0 right-0 z-50 border-t shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl ${
           isDark
-            ? "border-white/10 bg-[#0A0A0B]/90"
-            : "border-black/[0.08] bg-white/90"
+            ? "border-white/10 bg-[#0A0A0B]/95"
+            : "border-black/[0.08] bg-white/95"
         }`}>
           <div className="flex items-center justify-around px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
             {bottomTabs.map((tab) => {

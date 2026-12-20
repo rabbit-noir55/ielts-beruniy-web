@@ -30,9 +30,9 @@ function buildSteps(authed) {
       targets: { desktop: '[data-tour="nav-/games"]' },
     },
     {
-      title: "Haftalik liga",
+      title: "Guruh ligasi",
       text:
-        "Ustoz har hafta ptichka qo'yadi, siz ball yig'asiz. Examiner bo'lsangiz, PIN yoki biometrik tasdiqlash bilan baholaysiz.",
+        "Competition bo'limida guruhingizning liga jadvali — o'qituvchi kiritgan Excel jadval asosida ochiq ko'rsatiladi.",
       targets: {
         desktop: '[data-tour="nav-/competition"]',
         mobile: '[data-tour="mobile-competition"]',
