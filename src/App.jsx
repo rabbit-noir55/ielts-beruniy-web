@@ -47,8 +47,17 @@ const AiTools = lazy(() => import("./pages/AiTools"));
 function PageLoader({ theme }) {
   const isDark = theme === "dark";
   return (
-    <div className={`p-6 text-center ${isDark ? "text-white/40" : "text-black/40"}`}>
-      Loading...
+    <div className="flex min-h-[46vh] items-center justify-center p-6" aria-busy="true" aria-live="polite">
+      <div className="ios-loader-card">
+        <span className="ios-loader-orb" aria-hidden="true" />
+        <div className="flex flex-col items-center gap-2">
+          <div className="ios-skeleton h-3 w-32 rounded-full" />
+          <div className="ios-skeleton h-2 w-20 rounded-full" />
+        </div>
+        <span className={`ios-loader-dots text-[11px] font-semibold uppercase tracking-[0.18em] ${isDark ? "text-white/45" : "text-black/45"}`} aria-hidden="true">
+          <span /><span /><span />
+        </span>
+      </div>
     </div>
   );
 }

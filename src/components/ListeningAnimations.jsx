@@ -42,16 +42,22 @@ const ListeningAnimations = () => (
     .qz-anim-pop-in  { animation: qz-pop-in .16s cubic-bezier(0.16,1,0.3,1) both; }
     .qz-anim-pop-out { animation: qz-pop-out .13s ease-in both; }
 
-    /* Skeleton loading */
+    /* Skeleton loading — iOS-style yumshoq shimmer */
+    @keyframes qz-ios-shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
     .qz-skeleton {
-      background: linear-gradient(90deg, rgba(148,163,184,0.15) 25%, rgba(148,163,184,0.35) 37%, rgba(148,163,184,0.15) 63%);
-      background-size: 400% 100%;
-      animation: qz-shimmer 1.4s ease-in-out infinite;
-      border-radius: 0.5rem;
+      background: linear-gradient(100deg, rgba(148,163,184,0.14) 18%, rgba(148,163,184,0.26) 36%, rgba(255,255,255,0.55) 50%, rgba(148,163,184,0.26) 64%, rgba(148,163,184,0.14) 82%);
+      background-size: 220% 100%;
+      animation: qz-ios-shimmer 1.75s cubic-bezier(0.4,0,0.2,1) infinite;
+      border-radius: 0.85rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
     }
     .dark .qz-skeleton {
-      background: linear-gradient(90deg, rgba(51,65,85,0.4) 25%, rgba(71,85,105,0.6) 37%, rgba(51,65,85,0.4) 63%);
-      background-size: 400% 100%;
+      background: linear-gradient(100deg, rgba(255,255,255,0.045) 18%, rgba(255,255,255,0.09) 36%, rgba(255,255,255,0.16) 50%, rgba(255,255,255,0.09) 64%, rgba(255,255,255,0.045) 82%);
+      background-size: 220% 100%;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.07);
     }
     .qz-spinner {
       animation: qz-spin-smooth .7s linear infinite;

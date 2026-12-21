@@ -61,14 +61,34 @@ function Mocks({ theme = "dark" }) {
         </div>
 
         {!loaded || items === null ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {[1, 2, 3, 4].map((n) => (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true" aria-live="polite">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
                 key={n}
-                className={`h-40 animate-pulse rounded-2xl border ${
-                  isDark ? "border-white/10 bg-[#141416]" : "border-black/[0.08] bg-white"
-                }`}
-              />
+                className="ios-skeleton-card p-5 sm:p-6"
+                style={{ animationDelay: `${(n - 1) * 85}ms` }}
+              >
+                <div className="mb-5 flex justify-center">
+                  <div className="ios-skeleton h-6 w-44 rounded-full" />
+                </div>
+                <div className={`rounded-2xl border p-3.5 ${isDark ? "border-white/10 bg-white/[0.03]" : "border-black/[0.06] bg-white/70"}`}>
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="ios-skeleton h-4 w-14 rounded-full" />
+                    <div className="ios-skeleton h-4 w-8 rounded-full" />
+                  </div>
+                  <div className="space-y-2.5">
+                    {[1, 2].map((row) => (
+                      <div key={row} className="flex items-center gap-2.5">
+                        <div className="ios-skeleton h-7 w-7 shrink-0 rounded-lg" />
+                        <div
+                          className="ios-skeleton h-3.5 rounded-full"
+                          style={{ width: row === 1 ? "64%" : "48%" }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         ) : items.length === 0 ? (
@@ -86,7 +106,7 @@ function Mocks({ theme = "dark" }) {
             </p>
           </div>
         ) : (
-          <div className="scene-3d grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="scene-3d grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {items.map((item, index) => (
               <div key={item.series}>
                 <MockBookSection
