@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import SkillItem from "./SkillItem";
 import { loadAllResults } from "../utils/ieltsBand";
 
-function MockBookSection({ book, isDark, baseDelay = 0 }) {
+function MockBookSection({ book, isDark, baseDelay = 0, side = "left" }) {
   const allResults = useMemo(() => loadAllResults(), []);
   const bookResults = useMemo(
     () => allResults.filter((r) => String(r.series) === String(book.id)),
@@ -37,7 +37,7 @@ function MockBookSection({ book, isDark, baseDelay = 0 }) {
 
   return (
     <section
-      className={`lib-book-open mock-card-sheen w-full rounded-2xl border p-5 transition-all duration-200 sm:p-6 ${
+      className={`mock-card-sheen ios-enter-${side === "right" ? "right" : "left"} w-full rounded-2xl border p-5 transition-all duration-200 sm:p-6 ${
         isDark ? "border-white/10 bg-[#141416]" : "border-black/[0.08] bg-white"
       }`}
       style={{ animationDelay: `${baseDelay}ms` }}

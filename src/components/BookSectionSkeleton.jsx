@@ -1,7 +1,7 @@
 function BookSectionSkeleton({ isDark }) {
   return (
     <section
-      className="ios-skeleton-card w-full p-5 sm:p-6"
+      className="ios-skeleton-card ios-enter-left w-full p-5 sm:p-6"
       aria-busy="true"
     >
       {/* Sarlavha o'rnini bosuvchi skeleton */}

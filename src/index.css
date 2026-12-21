@@ -931,3 +931,37 @@ body {
     animation: none !important;
   }
 }
+
+/* ============================================================
+   IKKI TOMONDAN KIRISH — chapdan/o'ngdan, Z o'qida chuqurlik bilan
+   ============================================================ */
+@keyframes ios-enter-left {
+  0% { opacity: 0; transform: perspective(1100px) translate3d(-72px, 22px, -220px) rotateY(34deg) rotateX(6deg) scale(0.86); filter: blur(7px); }
+  55% { opacity: 1; transform: perspective(1100px) translate3d(8px, -4px, 24px) rotateY(-4deg) rotateX(-1deg) scale(1.025); filter: blur(0); }
+  78% { transform: perspective(1100px) translate3d(-2px, 1px, -4px) rotateY(1deg) scale(0.994); }
+  100% { opacity: 1; transform: perspective(1100px) translate3d(0, 0, 0) rotateY(0) rotateX(0) scale(1); filter: blur(0); }
+}
+@keyframes ios-enter-right {
+  0% { opacity: 0; transform: perspective(1100px) translate3d(72px, 22px, -220px) rotateY(-34deg) rotateX(6deg) scale(0.86); filter: blur(7px); }
+  55% { opacity: 1; transform: perspective(1100px) translate3d(-8px, -4px, 24px) rotateY(4deg) rotateX(-1deg) scale(1.025); filter: blur(0); }
+  78% { transform: perspective(1100px) translate3d(2px, 1px, -4px) rotateY(-1deg) scale(0.994); }
+  100% { opacity: 1; transform: perspective(1100px) translate3d(0, 0, 0) rotateY(0) rotateX(0) scale(1); filter: blur(0); }
+}
+.ios-skeleton-card.ios-enter-left,
+.mock-card-sheen.ios-enter-left {
+  animation: ios-enter-left 0.9s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.ios-skeleton-card.ios-enter-right,
+.mock-card-sheen.ios-enter-right {
+  animation: ios-enter-right 0.9s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ios-skeleton-card.ios-enter-left, .ios-skeleton-card.ios-enter-right,
+  .mock-card-sheen.ios-enter-left, .mock-card-sheen.ios-enter-right {
+    animation: none !important;
+  }
+}

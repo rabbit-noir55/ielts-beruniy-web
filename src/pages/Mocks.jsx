@@ -65,8 +65,8 @@ function Mocks({ theme = "dark" }) {
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
                 key={n}
-                className="ios-skeleton-card p-5 sm:p-6"
-                style={{ animationDelay: `${(n - 1) * 85}ms` }}
+                className={`ios-skeleton-card p-5 sm:p-6 ${n % 2 ? "ios-enter-left" : "ios-enter-right"}`}
+                style={{ animationDelay: `${(n - 1) * 110}ms` }}
               >
                 <div className="mb-5 flex justify-center">
                   <div className="ios-skeleton h-6 w-44 rounded-full" />
@@ -112,6 +112,7 @@ function Mocks({ theme = "dark" }) {
                 <MockBookSection
                   book={{ id: item.series, skills: item.skills, titles: item.titles }}
                   isDark={isDark}
+                  side={index % 2 ? "right" : "left"}
                   baseDelay={(index % 8) * 120}
                 />
               </div>
