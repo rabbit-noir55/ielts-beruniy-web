@@ -10,6 +10,7 @@ import { saveResult } from "../utils/ieltsBand";
 import { submitResultSafe } from "../utils/api";
 import { setMockActive } from "../utils/mockMode";
 import { getWritingFeedback, imageUrlToBase64 } from "../utils/aiWritingFeedback";
+import { resolveImageSrc } from "../utils/imageSrc";
 
 const HEADER_SAFE_Y = 112;
 const MOCK_TOTAL_DURATION_MS = 60 * 60 * 1000;
@@ -56,7 +57,7 @@ const IELTSWriting = ({ theme }) => {
 
   const testText = entry?.data?.test_text || {};
   const requirementText = (testText.requirement || []).join("\n\n");
-  const imageFileName = testText.image ? testText.image.split("/").pop() : null;
+  const imageSrc = testText.image ? resolveImageSrc(testText.image) : "";
   const isTask1 = Number(taskPart) === 1;
   const minWords = isTask1 ? 150 : 250;
 
@@ -249,9 +250,9 @@ const IELTSWriting = ({ theme }) => {
 
     try {
       let image = null;
-      if (isTask1 && imageFileName) {
+      if (isTask1 && imageSrc) {
         try {
-          image = await imageUrlToBase64(`/images/${imageFileName}`);
+          image = await imageUrlToBase64(imageSrc);
         } catch (imgErr) {
           console.error("[AI Feedback] Rasm yuklanmadi:", imgErr.message);
           image = null;
@@ -293,7 +294,7 @@ const IELTSWriting = ({ theme }) => {
   }, [
     wordCount,
     isTask1,
-    imageFileName,
+    imageSrc,
     taskPart,
     requirementText,
     essayText,
@@ -408,12 +409,12 @@ const IELTSWriting = ({ theme }) => {
             {"Write at least {n} words.".replace("{n}", minWords)}
           </p>
 
-          {isTask1 && imageFileName && (
+          {isTask1 && imageSrc && (
             <div
               className={`rounded-md border p-3 mb-4 qz-anim-fade-in ${isDark ? "border-white/10 bg-[#141416]" : "border-black/[0.12] bg-white"}`}
             >
               <img
-                src={`/images/${imageFileName}`}
+                src={imageSrc}
                 alt={"Task 1 diagram/chart"}
                 className="max-w-full h-auto rounded mx-auto"
               />
