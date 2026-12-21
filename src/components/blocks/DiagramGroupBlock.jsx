@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import AnswerInput from "../AnswerInput";
+import { resolveImageSrc } from "../../utils/imageSrc";
 
 const DiagramGroupBlock = ({
   type,
@@ -61,7 +62,7 @@ const DiagramGroupBlock = ({
       <div className="w-full qz-anim-fade-in">
         <div className="rounded-md border border-black/[0.12] dark:border-white/10 bg-white dark:bg-slate-900 p-3 transition-shadow hover:shadow-md">
           <img
-            src={`/images/${body.img}`}
+            src={resolveImageSrc(body.img)}
             alt="Diagram for labelling"
             className="max-w-full h-auto rounded mx-auto max-h-[350px] object-contain"
           />

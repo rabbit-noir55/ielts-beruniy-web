@@ -1,3 +1,5 @@
+import { resolveImageSrc } from "../../utils/imageSrc";
+
 const MapRadioBlock = ({
   body,
   userAnswers,
@@ -21,7 +23,7 @@ const MapRadioBlock = ({
     <div className="w-full">
       {body.img && (
         <img
-          src={body.img}
+          src={resolveImageSrc(body.img)}
           alt="Map"
           className="w-full max-w-xl mx-auto rounded-md border border-black/[0.12] dark:border-white/10 mb-4"
           loading="lazy"

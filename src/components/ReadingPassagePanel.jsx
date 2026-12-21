@@ -3,6 +3,10 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEyeSlash, faLightbulb } from "@fortawesome/free-solid-svg-icons";
 import WordDefinitionPopup from "./WordDefinitionPopup";
 
+// So'z indeksi faqat harf/raqamli bo'laklarga oshadi — probel va tinish
+// belgilari oldingi so'z bilan birga yashiriladi (skim paytida).
+const ALNUM_RE = /[A-Za-z0-9]/;
+
 const useIsMobile = () => {
   const [isMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 1024);
   return isMobile;
@@ -44,12 +48,31 @@ const buildParagraphs = (sections) => {
             ? s.items.filter((w) => w && typeof w.span === "string")
             : null;
 
-        const words = wordNodes
-          ? wordNodes.map((w) => ({ text: w.span, idx: globalIdx++ }))
-          : String(s.sentence_raw || "")
-              .split(/\s+/)
-              .filter(Boolean)
-              .map((t) => ({ text: t, idx: globalIdx++ }));
+        // floor "span"lari (so'z, probel, tinish belgisi) asl matnning
+        // bo'laklari. Ularni o'z holicha yig'amiz — orasiga qo'shimcha probel
+        // qo'shsak, vergul/nuqta oldida va so'zlar orasida ortiqcha bo'shliq
+        // paydo bo'ladi. Faqat fallback (sentence_raw) holatida so'zlar
+        // orasiga probel qo'shiladi.
+        let words;
+        if (wordNodes && wordNodes.length > 0) {
+          words = wordNodes.map((w) => {
+            const text = w.span;
+            const isWord = ALNUM_RE.test(text);
+            const idx = isWord ? globalIdx : Math.max(globalIdx - 1, 0);
+            if (isWord) globalIdx += 1;
+            return { text, idx, raw: true };
+          });
+        } else {
+          words = String(s.sentence_raw || "")
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((t) => {
+              const isWord = ALNUM_RE.test(t);
+              const idx = isWord ? globalIdx : Math.max(globalIdx - 1, 0);
+              if (isWord) globalIdx += 1;
+              return { text: t, idx, raw: false };
+            });
+        }
 
         return {
           key: `${sIdx}-${pIdx}-${senIdx}`,
@@ -194,7 +217,8 @@ const ReadingPassagePanel = ({
                         opacity: skimActive && w.idx < skimWordIndex ? 0 : 1,
                       }}
                     >
-                      {w.text}{" "}
+                      {w.text}
+                      {!w.raw && " "}
                     </span>
                   ))}
                   {guidedQids.length > 0 && (
