@@ -37,7 +37,7 @@ function MockBookSection({ book, isDark, baseDelay = 0, side = "left" }) {
 
   return (
     <section
-      className={`mock-card-sheen ios-enter-${side === "right" ? "right" : "left"} w-full rounded-2xl border p-5 transition-all duration-200 sm:p-6 ${
+      className={`mock-card-sheen ios-enter-${side === "right" ? "right" : "left"} w-full rounded-2xl border p-5 sm:p-6 ${
         isDark ? "border-white/10 bg-[#141416]" : "border-black/[0.08] bg-white"
       }`}
       style={{ animationDelay: `${baseDelay}ms` }}
