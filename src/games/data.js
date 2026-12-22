@@ -56,7 +56,3 @@ export function distractors(pair, count = 3) {
   );
   return shuffle(pool).slice(0, count);
 }
-
-export function pickRandom(items) {
-  return items[Math.floor(Math.random() * items.length)];
-}

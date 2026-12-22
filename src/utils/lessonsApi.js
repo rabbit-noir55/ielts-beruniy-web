@@ -46,17 +46,6 @@ export function hideVideoComment(commentId, value = true) {
   });
 }
 
-export function fetchLessonResources(params = {}) {
-  const query = new URLSearchParams(
-    Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== "")
-  ).toString();
-  return request(`/lessons/resources/${query ? `?${query}` : ""}`);
-}
-
-export function fetchCambridgeMocks() {
-  return request("/cambridge-mocks/");
-}
-
 /** Ustoz yuklagan Cambridge kitoblari (series + year + skills). */
 export function fetchCambridgeBooks() {
   return request("/cambridge-books/");

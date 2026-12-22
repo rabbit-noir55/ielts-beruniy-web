@@ -70,10 +70,11 @@ function countMatches(typed, target) {
   return n;
 }
 
-function buildStats(list, currentTyped, currentWord, extras, startAt, elapsedSeconds) {
+function buildStats(list, currentTyped, currentWord, startAt, elapsedSeconds) {
   let correct = 0;
   let incorrect = 0;
   let missed = 0;
+  let extra = 0;
   const perWordWpm = [];
 
   const allWords = currentWord
@@ -83,22 +84,21 @@ function buildStats(list, currentTyped, currentWord, extras, startAt, elapsedSec
   let prevAt = startAt || allWords[0]?.at || Date.now();
   for (const w of allWords) {
     const len = w.word.length;
-    const typedLen = Math.min(w.typed.length, len);
-    const c = countMatches(w.typed, w.word);
+    const typed = w.typed || "";
+    const typedLen = Math.min(typed.length, len);
+    const c = countMatches(typed, w.word);
     correct += c;
     incorrect += typedLen - c;
-    if (w.aborted) {
-      incorrect += len - typedLen;
-    } else {
-      missed += len - typedLen;
-    }
-    const dt = Math.max(0.001, (w.at - prevAt) / 1000);
-    prevAt = w.at;
-    perWordWpm.push(dt > 0 ? (c / 5) / (dt / 60) : 0);
+    extra += typed.length - typedLen;
+    missed += len - typedLen;
+    const at = w.at ?? prevAt;
+    const dt = Math.max(0.001, (at - prevAt) / 1000);
+    prevAt = at;
+    perWordWpm.push((c / 5) / (dt / 60));
   }
 
   const minutes = Math.max(0.01, elapsedSeconds / 60);
-  const totalTyped = Math.max(1, correct + incorrect + extras);
+  const totalTyped = Math.max(1, correct + incorrect + extra);
   const wpm = Math.round((correct / 5 / minutes) * 10) / 10;
   const raw = Math.round((totalTyped / 5 / minutes) * 10) / 10;
   const accuracy = Math.round((correct / totalTyped) * 1000) / 10;
@@ -113,7 +113,7 @@ function buildStats(list, currentTyped, currentWord, extras, startAt, elapsedSec
       mean > 0.0001 ? Math.round(Math.max(0, 100 - (sd / mean) * 100) * 10) / 10 : 100;
   }
 
-  return { wpm, raw, accuracy, correct, incorrect, extra: extras, missed, consistency };
+  return { wpm, raw, accuracy, correct, incorrect, extra, missed, consistency };
 }
 
 const Typing = ({ theme }) => {
@@ -126,7 +126,6 @@ const Typing = ({ theme }) => {
 
   const [words, setWords] = useState(() => pickWords("general", 30));
   const [wordIndex, setWordIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
   const [input, setInput] = useState("");
   const [typedWords, setTypedWords] = useState([]);
   const [errors, setErrors] = useState(0);
@@ -137,11 +136,12 @@ const Typing = ({ theme }) => {
   const [leaderboard, setLeaderboard] = useState([]);
   const [myRank, setMyRank] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const [wasNewBest, setWasNewBest] = useState(false);
   const [activeKey, setActiveKey] = useState(null);
   const [showKeyboard, setShowKeyboard] = useState(
     () => localStorage.getItem("typing-show-keyboard") !== "0",
   );
-  const [perfError, setPerfError] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [showRevealModal, setShowRevealModal] = useState(false);
@@ -153,13 +153,13 @@ const Typing = ({ theme }) => {
 
   useEffect(() => {
     const handler = (e) => {
-      if (!e.altKey) return;
-      const key = e.key.toLowerCase();
-      if (key === "a") {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      const code = e.code;
+      if (code === "KeyA") {
         e.preventDefault();
         setShowRevealModal2(false);
         setShowRevealModal((v) => !v);
-      } else if (key === "m") {
+      } else if (code === "KeyM") {
         e.preventDefault();
         setShowRevealModal(false);
         setShowRevealModal2((v) => !v);
@@ -176,9 +176,7 @@ const Typing = ({ theme }) => {
   const wordElsRef = useRef({});
   const typedPrefixRef = useRef(null);
   const caretRef = useRef(null);
-  const extrasRef = useRef(0);
   const inputRef = useRef(input);
-  const charIndexRef = useRef(charIndex);
   const wordIndexRef = useRef(wordIndex);
   const typedWordsRef = useRef([]);
   const errorsRef = useRef(0);
@@ -222,7 +220,6 @@ const Typing = ({ theme }) => {
       const tm = nextTime ?? timeSec;
       setWords(pickWords(m, Math.max(60, tm * 8)));
       setWordIndex(0);
-      setCharIndex(0);
       setInput("");
       setTypedWords([]);
       setErrors(0);
@@ -230,16 +227,15 @@ const Typing = ({ theme }) => {
       setFinished(false);
       setRemaining(0);
       setResult(null);
-      setPerfError(false);
+      setSaveError(false);
+      setWasNewBest(false);
       autoSavedRef.current = false;
       setCelebrate(false);
       if (celebrateTimerRef.current) {
         clearTimeout(celebrateTimerRef.current);
         celebrateTimerRef.current = null;
       }
-      extrasRef.current = 0;
       inputRef.current = "";
-      charIndexRef.current = 0;
       wordIndexRef.current = 0;
       typedWordsRef.current = [];
       errorsRef.current = 0;
@@ -321,7 +317,6 @@ const Typing = ({ theme }) => {
         list,
         currentTyped,
         currentWord,
-        extrasRef.current,
         startAtRef.current || Date.now(),
         seconds,
       );
@@ -347,29 +342,19 @@ const Typing = ({ theme }) => {
   );
 
   const advanceWord = useCallback(
-    (typedText, feedChar) => {
+    (typedText) => {
       const wIndex = wordIndexRef.current;
       const wordList = wordListRef.current;
       const currentWord = wordList[wIndex]?.text || "";
-      const nextWord = wordList[wIndex + 1]?.text || "";
       const aborted = typedText.length < currentWord.length;
       const newTypedWords = [
         ...typedWordsRef.current,
-        { word: currentWord, typed: typedText, aborted },
+        { word: currentWord, typed: typedText, aborted, at: Date.now() },
       ];
 
-      if (wIndex === wordList.length - 1) {
-        if (remainingRef.current > 0) {
-          clearInterval(timeRef.current);
-          timeRef.current = 0;
-          setStarted(false);
-          setPerfError(true);
-          return;
-        }
-        const extraCorrect = feedChar ? countMatches(feedChar, nextWord) : 0;
-        const extraError = feedChar && !extraCorrect ? 1 : 0;
+      if (wIndex >= wordList.length - 1) {
         const elapsed = (Date.now() - (startAtRef.current || Date.now())) / 1000;
-        finish(newTypedWords, "", "", errorsRef.current + extraError, elapsed);
+        finish(newTypedWords, "", "", errorsRef.current, elapsed);
         return;
       }
 
@@ -377,22 +362,15 @@ const Typing = ({ theme }) => {
       setTypedWords(newTypedWords);
       wordIndexRef.current = wIndex + 1;
       setWordIndex(wIndex + 1);
-      charIndexRef.current = feedChar ? 1 : 0;
-      setCharIndex(feedChar ? 1 : 0);
-      inputRef.current = feedChar || "";
-      setInput(feedChar || "");
-      if (feedChar && feedChar !== nextWord[0]) {
-        errorsRef.current += 1;
-        setErrors((prev) => prev + 1);
-        extrasRef.current += 1;
-      }
+      inputRef.current = "";
+      setInput("");
     },
     [finish],
   );
 
-const handleKey = useCallback(
+  const handleKey = useCallback(
     (e) => {
-      if (finished || showRevealModal || showRevealModal2) return;
+      if (finished || showLeaderboard || showRevealModal || showRevealModal2) return;
       if (e.key === "Enter" && !started) {
         e.preventDefault();
         start();
@@ -404,40 +382,25 @@ const handleKey = useCallback(
       }
       e.preventDefault();
 
-      if (!started) start();
-
-      const curWord = (wordListRef.current[wordIndexRef.current] || {}).text || "";
-      const ci = charIndexRef.current;
-
       if (e.key === " ") {
-        if (curWord[ci] === " ") {
-          inputRef.current += " ";
-          setInput((prev) => prev + " ");
-          charIndexRef.current = ci + 1;
-          setCharIndex(ci + 1);
-          return;
-        }
-        if (ci === 0) return;
+        if (!started || inputRef.current.length === 0) return;
         advanceWord(inputRef.current);
         return;
       }
 
-      const nextInput = inputRef.current + e.key;
-      if (nextInput.length > curWord.length) {
-        advanceWord(inputRef.current, e.key);
-        return;
-      }
+      if (!started) start();
 
+      const curWord = (wordListRef.current[wordIndexRef.current] || {}).text || "";
+      const ci = inputRef.current.length;
       if (e.key !== curWord[ci]) {
         errorsRef.current += 1;
         setErrors((prev) => prev + 1);
       }
+      const nextInput = inputRef.current + e.key;
       inputRef.current = nextInput;
       setInput(nextInput);
-      charIndexRef.current = ci + 1;
-      setCharIndex(ci + 1);
     },
-    [started, finished, start, advanceWord, showRevealModal, showRevealModal2],
+    [started, finished, start, advanceWord, showLeaderboard, showRevealModal, showRevealModal2],
   );
 
   const handleBackspace = useCallback(
@@ -445,25 +408,19 @@ const handleKey = useCallback(
       if (finished || !started) return;
       e.preventDefault();
       if (inputRef.current.length > 0) {
-        inputRef.current = inputRef.current.slice(0, -1);
-        setInput(inputRef.current);
-        charIndexRef.current = Math.max(0, charIndexRef.current - 1);
-        setCharIndex(charIndexRef.current);
+        const next = inputRef.current.slice(0, -1);
+        inputRef.current = next;
+        setInput(next);
       } else if (wordIndexRef.current > 0) {
         const wIndex = wordIndexRef.current;
-        const popped =
-          typedWordsRef.current[typedWordsRef.current.length - 1] || {
-            typed: "",
-          };
-        const restored = popped.typed || "";
+        const popped = typedWordsRef.current[typedWordsRef.current.length - 1];
+        const restored = popped?.typed || "";
         wordIndexRef.current = wIndex - 1;
-        setWordIndex(wordIndexRef.current);
+        setWordIndex(wIndex - 1);
         typedWordsRef.current = typedWordsRef.current.slice(0, -1);
         setTypedWords(typedWordsRef.current);
         inputRef.current = restored;
         setInput(restored);
-        charIndexRef.current = restored.length;
-        setCharIndex(restored.length);
       }
     },
     [started, finished],
@@ -471,8 +428,9 @@ const handleKey = useCallback(
 
   const onKeyDown = useCallback(
     (e) => {
-      if (showRevealModal || showRevealModal2) return;
-      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (showLeaderboard || showRevealModal || showRevealModal2) return;
+      const key =
+        e.key === " " ? "Space" : e.key.length === 1 ? e.key.toLowerCase() : e.key;
       setActiveKey(key);
       if (e.key === "Backspace") {
         handleBackspace(e);
@@ -480,7 +438,7 @@ const handleKey = useCallback(
         handleKey(e);
       }
     },
-    [handleKey, handleBackspace, showRevealModal, showRevealModal2],
+    [handleKey, handleBackspace, showLeaderboard, showRevealModal, showRevealModal2],
   );
 
   useEffect(() => {
@@ -552,7 +510,8 @@ const handleKey = useCallback(
       const data = await loadLeaderboard(modeRef.current);
       const newRank = data?.me?.rank ?? null;
       const overtook =
-        newRank !== null && (newRank < prevRank || newRank === 1);
+        newRank !== null &&
+        (prevRank === null ? newRank === 1 : newRank < prevRank);
       if (overtook) {
         setCelebrate(true);
         if (celebrateTimerRef.current) clearTimeout(celebrateTimerRef.current);
@@ -563,39 +522,25 @@ const handleKey = useCallback(
       }
     } catch {
       // offline — natija backendda saqlanmaydi, lekin UI buzilmaydi
+      setSaveError(true);
     } finally {
       setSaving(false);
     }
   }, [result, saving, loadLeaderboard, myRank?.rank]);
 
-  const isNewBest = !myRank || result?.wpm > myRank.wpm;
-
   useEffect(() => {
     if (!finished || !result || saving || autoSavedRef.current) return;
     autoSavedRef.current = true;
-    if (isNewBest) saveResult();
+    const newBest = !myRank || result.wpm > myRank.wpm;
+    setWasNewBest(newBest);
+    if (newBest) saveResult();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished, result, saving, myRank]);
-
-  const elapsedLive = started ? timeSec - remaining : 0;
-  const currentWord = words[wordIndex]?.text || "";
-  const correctLive =
-    typedWords.reduce((s, w) => s + countMatches(w.typed, w.word), 0) +
-    countMatches(input, currentWord);
-  const typedChars = correctLive + errors;
-  const liveWpm =
-    started && elapsedLive > 0
-      ? Math.round((correctLive / 5 / (elapsedLive / 60)) * 10) / 10
-      : 0;
-  const liveAccuracy =
-    started && typedChars > 0
-      ? Math.round((correctLive / typedChars) * 1000) / 10
-      : 100;
 
   const renderWord = (word, idx, globalIndex) => {
     const text = typeof word === "string" ? word : word?.text || "";
     const isCurrent = globalIndex === wordIndex && !finished;
-    const isDone = globalIndex < wordIndex || finished;
+    const isDone = globalIndex < wordIndex || (finished && globalIndex === wordIndex);
     const doneTyped =
       finished && globalIndex === wordIndex
         ? input
@@ -830,7 +775,7 @@ const handleKey = useCallback(
               WPM
             </div>
             <div className="text-2xl font-extrabold text-[var(--accent)]">
-              {finished ? (result?.wpm ?? 0) : liveWpm}
+              {result?.wpm ?? 0}
             </div>
           </div>
           <div>
@@ -838,16 +783,14 @@ const handleKey = useCallback(
               %
             </div>
             <div className="text-2xl font-extrabold text-emerald-500">
-              {finished ? (result?.accuracy ?? 0) : liveAccuracy}
+              {result?.accuracy ?? 0}
             </div>
           </div>
           <div>
             <div className="text-[10px] font-bold uppercase tracking-widest opacity-50">
               {t("Vaqt", "Time")}
             </div>
-            <div className="text-2xl font-extrabold text-rose-500">
-              {finished ? "✓" : remaining}
-            </div>
+            <div className="text-2xl font-extrabold text-rose-500">✓</div>
           </div>
         </div>
       )}
@@ -858,14 +801,6 @@ const handleKey = useCallback(
           finished ? "opacity-50" : ""
         }`}
       >
-        {perfError && (
-          <div className="absolute right-4 top-4 z-10 max-w-xs rounded-xl border border-rose-500/40 bg-rose-950/90 p-3 text-xs font-semibold text-rose-200 shadow-lg">
-            {t(
-              "Yomon unumdorlik sababli test to'xtatildi. Bu hisob-kitoblarni noto'g'ri qilib qo'yishi mumkin edi.",
-              "Stopping the test due to bad performance. This would cause test calculations to be incorrect.",
-            )}
-          </div>
-        )}
         <div className="mb-4 flex h-7 items-center justify-between">
           {started && !finished ? (
             <div className="text-2xl font-extrabold text-[var(--accent)]">
@@ -1074,7 +1009,7 @@ const handleKey = useCallback(
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div
               className={`flex items-center gap-2 text-sm font-bold ${
-                isNewBest
+                wasNewBest && !saveError
                   ? "text-emerald-500"
                   : isDark
                     ? "text-white/40"
@@ -1086,12 +1021,19 @@ const handleKey = useCallback(
                   <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                   {t("Saqlanmoqda...", "Saving...")}
                 </>
-              ) : isNewBest ? (
+              ) : wasNewBest && !saveError ? (
                 <>
                    <FontAwesomeIcon icon={faTrophy} size="lg" className="text-[var(--accent)]" />{" "}
                    {t(
                      "Yangi rekord — Leaderboardga avtomatik saqlandi",
                     "New record — auto-saved to leaderboard",
+                  )}
+                </>
+              ) : saveError ? (
+                <>
+                  {t(
+                    "Saqlab bo'lmadi — internet aloqasini tekshiring",
+                    "Could not save — check your connection",
                   )}
                 </>
               ) : (

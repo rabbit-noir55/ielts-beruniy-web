@@ -1,5 +1,5 @@
 /** UI savol turini backend canonical turiga keltirish. */
-export function canonicalQuestionType(raw, q = {}) {
+function canonicalQuestionType(raw, q = {}) {
   const type = String(raw || "").toLowerCase();
   if (type.includes("checkbox")) return "multiple_choice";
   if (type.includes("multiple")) return "multiple_choice";
@@ -19,7 +19,7 @@ export function canonicalQuestionType(raw, q = {}) {
   return "unknown";
 }
 
-export const QUESTION_TYPE_LABELS = {
+const QUESTION_TYPE_LABELS = {
   input: "Gap to‘ldirish",
   single_choice: "Bitta variant",
   multiple_choice: "Bir nechta variant",

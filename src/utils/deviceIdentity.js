@@ -74,7 +74,7 @@ function fnv1a(text) {
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
-export function getFingerprint() {
+function getFingerprint() {
   if (typeof window === "undefined") return "";
   const nav = typeof navigator !== "undefined" ? navigator : {};
   let timeZone;

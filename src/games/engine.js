@@ -1,7 +1,6 @@
 /** O'yin dvigateli: canvas o'lchami, loop, mayda yordamchilar. */
 
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-export const lerp = (from, to, t) => from + (to - from) * t;
 export const rand = (min, max) => min + Math.random() * (max - min);
 export const pick = (items) => items[Math.floor(Math.random() * items.length)];
 
@@ -48,20 +47,6 @@ export function createLoop({ update, draw }) {
       running = false;
       cancelAnimationFrame(frameId);
     },
-  };
-}
-
-/** Klaviatura kiritishini boshqarish. */
-export function createKeyboard(onKeyDown, onKeyUp) {
-  const down = (event) => {
-    if (event.repeat) return;
-    onKeyDown(event);
-  };
-  window.addEventListener("keydown", down);
-  if (onKeyUp) window.addEventListener("keyup", onKeyUp);
-  return () => {
-    window.removeEventListener("keydown", down);
-    if (onKeyUp) window.removeEventListener("keyup", onKeyUp);
   };
 }
 
