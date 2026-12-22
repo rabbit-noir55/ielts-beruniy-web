@@ -166,15 +166,6 @@ const DOOMSDAY_CSS = `
     box-shadow: 0 14px 40px -20px rgba(0, 0, 0, 1), 0 1px 0 rgba(140, 200, 60, 0.1);
     transition: background-color 1.2s ease 0.05s, border-bottom-color 1.2s ease 0.05s, box-shadow 1.2s ease 0.05s;
   }
-  .doomsday-header [data-tour="logo"] img,
-  .doomsday-header [data-tour="mobile-logo"] img {
-    animation: dd-logo-awaken 1.5s ease-out both;
-  }
-  @keyframes dd-logo-awaken {
-    0% { opacity: 0.25; transform: scale(0.94); filter: brightness(2.4) drop-shadow(0 0 18px rgba(160, 240, 70, 0.8)); }
-    45% { opacity: 1; filter: brightness(1.4) drop-shadow(0 0 14px rgba(150, 230, 60, 0.45)); }
-    100% { opacity: 1; transform: none; filter: none; }
-  }
   .doomsday-header nav div.absolute {
     background-color: rgba(4, 10, 6, 0.97);
     border-color: rgba(140, 200, 60, 0.2);
@@ -410,10 +401,12 @@ const DOOMSDAY_CSS = `
     .doomsday-mode .doomsday-countdown,
     .doomsday-mode .lib-book-open::before,
     .doomsday-mode .lib-book-open::after,
-    .doomsday-mode .lib-book-open > div.grid > div::before,
+    .doomsday-mode .lib-book-open > div.grid > div::before {
+      animation: none !important;
+    }
     .doomsday-header [data-tour="logo"] img,
     .doomsday-header [data-tour="mobile-logo"] img {
-      animation: none !important;
+      transition: none !important;
     }
     .doomsday-mode .dd-embers {
       display: none;

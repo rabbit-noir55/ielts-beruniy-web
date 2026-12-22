@@ -263,11 +263,24 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
 
         {/* Desktop header */}
         <div className="hidden lg:flex mx-auto max-w-7xl items-center justify-between px-6 py-3 lg:px-8">
-          <Link to="/" className="flex items-center shrink-0" data-tour="logo">
+          <Link to="/" className="grid shrink-0 items-center" data-tour="logo">
             <img
-              src={doomsday ? "/doomsday/logo.webp" : logoSvg}
+              src={logoSvg}
               alt="IELTS Beruniy Logo"
-              className={doomsday ? "h-12 w-auto sm:h-16" : "h-20 dark:brightness-0 dark:invert"}
+              aria-hidden={doomsday}
+              className={`col-start-1 row-start-1 h-20 w-auto transition-all duration-700 ease-out dark:brightness-0 dark:invert ${
+                doomsday ? "scale-90 -rotate-3 opacity-0 blur-[3px]" : "scale-100 rotate-0 opacity-100 blur-0"
+              }`}
+            />
+            <img
+              src="/doomsday/logo.webp"
+              alt="IELTS Beruniy Logo"
+              aria-hidden={!doomsday}
+              className={`col-start-1 row-start-1 h-12 w-auto transition-all duration-700 ease-out sm:h-16 ${
+                doomsday
+                  ? "scale-100 opacity-100 blur-0 drop-shadow-[0_0_14px_rgba(140,220,60,0.3)]"
+                  : "scale-110 opacity-0 blur-[8px] drop-shadow-none"
+              }`}
             />
           </Link>
           <nav className="hidden lg:flex items-center gap-1 lg:gap-2">
@@ -412,11 +425,24 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
 
         {/* Mobile/tablet header — compact app-style */}
         <div className="lg:hidden flex items-center justify-between px-4 py-2.5">
-          <Link to="/" className="flex items-center shrink-0" data-tour="mobile-logo">
+          <Link to="/" className="grid shrink-0 items-center" data-tour="mobile-logo">
             <img
-              src={doomsday ? "/doomsday/logo.webp" : logoSvg}
+              src={logoSvg}
               alt="IELTS Beruniy"
-              className={doomsday ? "h-11 w-auto" : "h-10 dark:brightness-0 dark:invert"}
+              aria-hidden={doomsday}
+              className={`col-start-1 row-start-1 h-10 w-auto transition-all duration-700 ease-out dark:brightness-0 dark:invert ${
+                doomsday ? "scale-90 -rotate-3 opacity-0 blur-[3px]" : "scale-100 rotate-0 opacity-100 blur-0"
+              }`}
+            />
+            <img
+              src="/doomsday/logo.webp"
+              alt="IELTS Beruniy"
+              aria-hidden={!doomsday}
+              className={`col-start-1 row-start-1 h-11 w-auto transition-all duration-700 ease-out ${
+                doomsday
+                  ? "scale-100 opacity-100 blur-0 drop-shadow-[0_0_10px_rgba(140,220,60,0.3)]"
+                  : "scale-110 opacity-0 blur-[8px] drop-shadow-none"
+              }`}
             />
           </Link>
           <div className="flex items-center gap-1.5">
