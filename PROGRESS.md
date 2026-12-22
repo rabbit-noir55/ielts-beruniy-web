@@ -176,3 +176,33 @@
       Cue Card timer; desktop/mobile overflow yo'q
 - [ ] Keyingi bosqich: Tool Store manifest/versioning/permissions/ratings va
       AI Examiner/adaptive item bank
+
+### 2026-12-22 — Cambridge sahifa: Doomsday rejimi (Alt+D / D×2)
+
+- [x] `src/components/DoomsdayMode.jsx`: Alt+D yoki **D ni ikki marta bosish**
+      (Alt+D ba'zi brauzerlarda manzil satrini ochadi) — Cambridge sahifasi
+      Doomsday uslubiga o'tadi: `public/doomsday/bg.webp` fon, metall/green glow
+      kartochkalar, uchqunlar (banner/exit tugmasi o'rtadagi logo va matn bilan
+      birga olib tashlangan)
+- [x] Ritual: `public/doomsday/doom.m4a` bir marta chalinadi (loop yo'q), 9 soniyadan
+      keyin bitta umumiy to'lqin: **START nuqta — sahifaning chap-yuqori burchagi**
+      (header logotipi). 0s header/countdown/chip bir vaqtda boshlaydi, fon
+      `clip-path` bilan 0% 0% dan yoyiladi (3.4s), 0.15s dan kartochkalar har
+      0.32s da birin-ketin (IELTS 20 → ...) shu joyida Doomsday uslubiga aylanadi
+      (`doomsday-entering` 6.5s: barcha ichki matn/ikonka/test bloklari karta bilan
+      bir xil kechikishda o'tadi + karta ustidan sehr to'lqini, ichki tekstura
+      qatlamlari); qora fon/tuman/sigil — og'ir blur/filter olib tashlangan (lag
+      kamaydi); keyin `doom` bosqichida hoverlar odatdagidek
+- [x] Doomsday'da qolgan barcha elementlar ham qora-yashil: `app-mobile-shell` foni,
+      page container, countdown bar (`.doomsday-countdown`), guruh chipi
+      (`.doomsday-chip`), mobil bottom nav va sheet'lar (`.doomsday-sheet`), OnboardingTour
+- [x] `src/utils/doomsdayMode.js`: umumiy holat (`off` → `charging` → `doom`,
+      Home ↔ MainLayout, useSyncExternalStore)
+- [x] `src/pages/Home.jsx`: klaviatura handler (Alt+D, D×2, repeat/ctrl/meta/input filtri),
+      sahifadan chiqilganda audio to'xtaydi, rejim o'chadi
+- [x] `MainLayout`: header, countdown, guruh chipi, shell, mobil pastki nav Doomsday
+      uslubida (`--accent: #9be22d`), sayt logotipi `logo.webp`ga almashadi
+- [x] Playwright: desktop 1920×900 + mobil 390×844 — toggle/exit, header logo swap,
+      audio bir marta chalinishi, 9.5s transformatsiya, countdown/chip/shell ranglari,
+      overflow yo'q; screenshotlar `screenshots/doomsday/`
+- [x] `npm run lint` 0 error, `npm run build` OK

@@ -22,6 +22,7 @@ import logoSvg from "../assets/logo.png";
 import { getBackgroundImage, getUser, hasMockAccess, getUserGroupName, getUserGroupLogo, isIeltsGroup, isRoundUpGroup, isAuthenticated } from "../utils/api";
 import { getMockActive, onMockChange } from "../utils/mockMode";
 import { getRecentTools, recordRecentTool, toolLabelForPath, isCustomToolPath } from "../utils/recentTools";
+import { useDoomsday } from "../utils/doomsdayMode";
 import OnboardingTour from "../components/OnboardingTour";
 
 // Recent bo'lmasa ko'rsatiladigan foydali tool'lar
@@ -48,6 +49,9 @@ function hashStr(s) {
 
 export default function MainLayout({ theme, toggleTheme, registered }) {
   const isDark = theme === "dark";
+  const doomsday = useDoomsday();
+  const headerDark = isDark || doomsday;
+  const navDark = isDark || doomsday;
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const user = getUser();
@@ -208,9 +212,9 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
   return (
     <div
       className={`app-mobile-shell relative min-h-screen transition-colors duration-300 ${
-        isDark ? "text-[#F5F5F5]" : "text-[#17171A]"
+        doomsday ? "text-[#dce8da]" : isDark ? "text-[#F5F5F5]" : "text-[#17171A]"
       }`}
-      style={bgImage ? undefined : { backgroundColor: isDark ? "#0A0A0B" : "#F6F5F2" }}
+      style={bgImage ? undefined : { backgroundColor: doomsday ? "#040805" : isDark ? "#0A0A0B" : "#F6F5F2" }}
     >
       {/* ===== CUSTOM BACKGROUND ===== */}
       {bgImage && (
@@ -233,13 +237,15 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
       {/* ===== HEADER ===== */}
       {!immersive && (
       <header ref={headerRef} className={`fixed w-full top-0 z-50 border-b backdrop-blur-xl ${
-          isDark
-            ? "border-white/10 bg-[#0A0A0B]/90"
-            : "border-black/[0.08] bg-white/90"
+          doomsday
+            ? "doomsday-header"
+            : headerDark
+              ? "border-white/10 bg-[#0A0A0B]/90"
+              : "border-black/[0.08] bg-white/90"
         }`}>
         {/* Countdown bar */}
         {showGroupHeader && countdown && !countdown.expired && (
-          <div className="bg-gradient-to-r from-rose-500 to-red-500 px-4 py-2">
+          <div className={`${doomsday ? "doomsday-countdown" : "bg-gradient-to-r from-rose-500 to-red-500"} px-4 py-2`}>
             <div className="flex items-center justify-center gap-1 text-white text-xs font-bold">
               <span className="text-[10px] opacity-70 mr-1">IELTS EXAM</span>
               <span className="text-[10px] opacity-50 mx-0.5">—</span>
@@ -258,15 +264,19 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
         {/* Desktop header */}
         <div className="hidden lg:flex mx-auto max-w-7xl items-center justify-between px-6 py-3 lg:px-8">
           <Link to="/" className="flex items-center shrink-0" data-tour="logo">
-            <img src={logoSvg} alt="IELTS Beruniy Logo" className="h-20 dark:brightness-0 dark:invert" />
+            <img
+              src={doomsday ? "/doomsday/logo.webp" : logoSvg}
+              alt="IELTS Beruniy Logo"
+              className={doomsday ? "h-12 w-auto sm:h-16" : "h-20 dark:brightness-0 dark:invert"}
+            />
           </Link>
           <nav className="hidden lg:flex items-center gap-1 lg:gap-2">
             {registered && canAccessMocks && isIelts && (
               <div className="relative group">
                 <span className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer ${
                   isActive("/") || isActive("/mocks")
-                    ? isDark ? "text-[var(--accent)] bg-white/[0.08]" : "text-[var(--accent)] bg-black/[0.05]"
-                    : isDark ? "text-white/50 hover:text-white hover:bg-white/[0.06]" : "text-black/50 hover:text-[#17171A] hover:bg-black/[0.03]"
+                    ? headerDark ? "text-[var(--accent)] bg-white/[0.08]" : "text-[var(--accent)] bg-black/[0.05]"
+                    : headerDark ? "text-white/50 hover:text-white hover:bg-white/[0.06]" : "text-black/50 hover:text-[#17171A] hover:bg-black/[0.03]"
                 }`} data-tour="mocks">
                   <Home size={14} className={`text-xs transition-all duration-200 group-hover:scale-110 group-hover:rotate-3 group-hover:text-[var(--accent)] ${isActive("/") || isActive("/mocks") ? "text-[var(--accent)]" : ""}`} />
                   <span className="relative">
@@ -277,13 +287,13 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
                   </span>
                 </span>
                 <div className={`invisible opacity-0 group-hover:visible group-hover:opacity-100 absolute left-0 top-full mt-1 min-w-[180px] rounded-xl border p-1.5 shadow-xl backdrop-blur-xl transition-all duration-200 ${
-                  isDark ? "border-white/10 bg-[#0A0A0B]/95" : "border-black/[0.08] bg-white/95"
+                  headerDark ? "border-white/10 bg-[#0A0A0B]/95" : "border-black/[0.08] bg-white/95"
                 }`}>
-                  <Link to="/" className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${isDark ? "text-white/70 hover:text-white hover:bg-white/[0.06]" : "text-black/60 hover:text-[#17171A] hover:bg-black/[0.03]"}`}>
+                  <Link to="/" className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${headerDark ? "text-white/70 hover:text-white hover:bg-white/[0.06]" : "text-black/60 hover:text-[#17171A] hover:bg-black/[0.03]"}`}>
                     <Book size={14} className="w-3.5 text-xs opacity-60" />
                     Cambridge
                   </Link>
-                  <Link to="/mocks" className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${isDark ? "text-white/70 hover:text-white hover:bg-white/[0.06]" : "text-black/60 hover:text-[#17171A] hover:bg-black/[0.03]"}`}>
+                  <Link to="/mocks" className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${headerDark ? "text-white/70 hover:text-white hover:bg-white/[0.06]" : "text-black/60 hover:text-[#17171A] hover:bg-black/[0.03]"}`}>
                     <Trophy size={14} className="w-3.5 text-xs opacity-60" />
                     Our Mock
                   </Link>
@@ -294,8 +304,8 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
               <div className="relative group">
                 <span className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer ${
                   isActive("/tools") || isActive("/typing")
-                    ? isDark ? "text-[var(--accent)] bg-white/[0.08]" : "text-[var(--accent)] bg-black/[0.05]"
-                    : isDark ? "text-white/50 hover:text-white hover:bg-white/[0.06]" : "text-black/50 hover:text-[#17171A] hover:bg-black/[0.03]"
+                    ? headerDark ? "text-[var(--accent)] bg-white/[0.08]" : "text-[var(--accent)] bg-black/[0.05]"
+                    : headerDark ? "text-white/50 hover:text-white hover:bg-white/[0.06]" : "text-black/50 hover:text-[#17171A] hover:bg-black/[0.03]"
                 }`} data-tour="tools">
                   <Wrench size={14} className={`text-xs transition-all duration-200 group-hover:scale-110 group-hover:rotate-3 group-hover:text-[var(--accent)] ${isActive("/tools") || isActive("/typing") ? "text-[var(--accent)]" : ""}`} />
                   <span className="relative">
@@ -308,7 +318,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
                 <div
                   onMouseEnter={refreshRecentTools}
                   className={`invisible opacity-0 group-hover:visible group-hover:opacity-100 absolute left-0 top-full mt-1 min-w-[240px] rounded-xl border p-1.5 shadow-xl backdrop-blur-xl transition-all duration-200 ${
-                    isDark ? "border-white/10 bg-[#0A0A0B]/95" : "border-black/[0.08] bg-white/95"
+                    headerDark ? "border-white/10 bg-[#0A0A0B]/95" : "border-black/[0.08] bg-white/95"
                   }`}
                 >
                   {(recentTools.length ? recentTools : DEFAULT_TOOLS).map((item) => {
@@ -318,7 +328,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
                         key={item.to}
                         to={item.to}
                         className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                          isDark ? "text-white/70 hover:text-white hover:bg-white/[0.06]" : "text-black/60 hover:text-[#17171A] hover:bg-black/[0.03]"
+                          headerDark ? "text-white/70 hover:text-white hover:bg-white/[0.06]" : "text-black/60 hover:text-[#17171A] hover:bg-black/[0.03]"
                         }`}
                       >
                         <Icon size={14} className="w-3.5 text-xs opacity-60" />
@@ -330,7 +340,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
                   <Link
                     to="/tools"
                     className={`mt-1 flex items-center justify-between gap-2 rounded-lg border-t px-3 py-2 text-xs font-semibold transition-colors ${
-                      isDark
+                      headerDark
                         ? "border-white/10 text-[var(--accent)] hover:bg-white/[0.06]"
                         : "border-black/[0.06] text-[var(--accent)] hover:bg-black/[0.03]"
                     }`}
@@ -344,8 +354,8 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
             {navLinks.map((link) => (
               <Link key={link.to} to={link.to} data-tour={`nav-${link.to}`} className={`group flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95 ${
                 isActive(link.to)
-                  ? isDark ? "text-[var(--accent)] bg-white/[0.08]" : "text-[var(--accent)] bg-black/[0.05]"
-                  : isDark ? "text-white/50 hover:text-white hover:bg-white/[0.06]" : "text-black/50 hover:text-[#17171A] hover:bg-black/[0.03]"
+                  ? headerDark ? "text-[var(--accent)] bg-white/[0.08]" : "text-[var(--accent)] bg-black/[0.05]"
+                  : headerDark ? "text-white/50 hover:text-white hover:bg-white/[0.06]" : "text-black/50 hover:text-[#17171A] hover:bg-black/[0.03]"
               } ${link.shine ? "qz-games-glow" : ""}`}>
                 <link.icon size={14} className={`text-xs transition-all duration-200 group-hover:scale-110 group-hover:rotate-3 group-hover:text-[var(--accent)] ${isActive(link.to) ? "text-[var(--accent)]" : ""}`} />
                 <span className={`relative ${link.shine ? "qz-games-shine" : ""}`}>
@@ -359,11 +369,13 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
           </nav>
           <div className="flex items-center gap-2">
             {showGroupHeader && (
-              <button onClick={() => userGroupSlug && navigate(`/group/${userGroupSlug}`)} className="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-sm font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 transition hover:scale-105 hover:shadow-lg hover:shadow-rose-500/10 cursor-pointer">
+              <button onClick={() => userGroupSlug && navigate(`/group/${userGroupSlug}`)} className={`hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-sm font-bold transition hover:scale-105 hover:shadow-lg cursor-pointer ${
+                doomsday ? "doomsday-chip" : "bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:shadow-rose-500/10"
+              }`}>
                 {showGroupLogo ? (
                   <img src={userGroupLogo} alt="" className="h-7 w-7 rounded-lg object-cover shadow-sm" onError={() => setFailedLogo(userGroupLogo)} />
                 ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/25 text-[11px] font-bold">
+                  <span className={`flex h-7 w-7 items-center justify-center rounded-lg text-[11px] font-bold ${doomsday ? "doomsday-chip-avatar" : "bg-rose-500/25"}`}>
                     {(userGroupName || "?").trim().charAt(0).toUpperCase()}
                   </span>
                 )}
@@ -378,11 +390,11 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
                 Admin
               </Link>
             )}
-            <button onClick={toggleTheme} data-tour="theme" className={`group relative flex h-9 w-9 items-center justify-center rounded-lg text-base transition-all duration-200 hover:scale-105 ${isDark ? "text-white/50 hover:text-white hover:bg-white/[0.06]" : "text-black/50 hover:text-[#17171A] hover:bg-black/[0.03]"}`} aria-label="Toggle theme">
-              <span className={`absolute inset-0 flex items-center justify-center transition-all duration-500 ${isDark ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-90 scale-75"}`}>
+            <button onClick={toggleTheme} data-tour="theme" className={`group relative flex h-9 w-9 items-center justify-center rounded-lg text-base transition-all duration-200 hover:scale-105 ${headerDark ? "text-white/50 hover:text-white hover:bg-white/[0.06]" : "text-black/50 hover:text-[#17171A] hover:bg-black/[0.03]"}`} aria-label="Toggle theme">
+              <span className={`absolute inset-0 flex items-center justify-center transition-all duration-500 ${headerDark ? "opacity-100 rotate-0 scale-100" : "opacity-0 -rotate-90 scale-75"}`}>
                 <Moon size={14} className="group-hover:text-[var(--accent)]" />
               </span>
-              <span className={`absolute inset-0 flex items-center justify-center transition-all duration-500 ${isDark ? "opacity-0 rotate-90 scale-75" : "opacity-100 rotate-0 scale-100"}`}>
+              <span className={`absolute inset-0 flex items-center justify-center transition-all duration-500 ${headerDark ? "opacity-0 rotate-90 scale-75" : "opacity-100 rotate-0 scale-100"}`}>
                 <Sun size={14} className="group-hover:text-[var(--accent)]" />
               </span>
             </button>
@@ -401,15 +413,21 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
         {/* Mobile/tablet header — compact app-style */}
         <div className="lg:hidden flex items-center justify-between px-4 py-2.5">
           <Link to="/" className="flex items-center shrink-0" data-tour="mobile-logo">
-            <img src={logoSvg} alt="IELTS Beruniy" className="h-10 dark:brightness-0 dark:invert" />
+            <img
+              src={doomsday ? "/doomsday/logo.webp" : logoSvg}
+              alt="IELTS Beruniy"
+              className={doomsday ? "h-11 w-auto" : "h-10 dark:brightness-0 dark:invert"}
+            />
           </Link>
           <div className="flex items-center gap-1.5">
             {showGroupHeader && (
-              <button onClick={() => userGroupSlug && navigate(`/group/${userGroupSlug}`)} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 transition active:scale-95 cursor-pointer">
+              <button onClick={() => userGroupSlug && navigate(`/group/${userGroupSlug}`)} className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition active:scale-95 cursor-pointer ${
+                doomsday ? "doomsday-chip" : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+              }`}>
                 {showGroupLogo ? (
                   <img src={userGroupLogo} alt="" className="h-5 w-5 rounded-md object-cover" onError={() => setFailedLogo(userGroupLogo)} />
                 ) : (
-                  <span className="flex h-5 w-5 items-center justify-center rounded-md bg-rose-500/25 text-[9px] font-bold">
+                  <span className={`flex h-5 w-5 items-center justify-center rounded-md text-[9px] font-bold ${doomsday ? "doomsday-chip-avatar" : "bg-rose-500/25"}`}>
                     {(userGroupName || "?").trim().charAt(0).toUpperCase()}
                   </span>
                 )}
@@ -432,8 +450,8 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
                 Admin
               </Link>
             )}
-            <button onClick={toggleTheme} data-tour="mobile-theme" className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm transition-all active:scale-90 ${isDark ? "text-white/50" : "text-black/50"}`} aria-label="Toggle theme">
-              {isDark ? <Moon size={15} /> : <Sun size={15} />}
+            <button onClick={toggleTheme} data-tour="mobile-theme" className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm transition-all active:scale-90 ${headerDark ? "text-white/50" : "text-black/50"}`} aria-label="Toggle theme">
+              {headerDark ? <Moon size={15} /> : <Sun size={15} />}
             </button>
           </div>
         </div>
@@ -456,9 +474,11 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
             immersive || isReading
               ? ""
               : `app-page-container ${
-                  isDark
-                    ? "lg:rounded-2xl lg:border lg:border-white/10 lg:bg-[#0A0A0B]/60 lg:px-4 lg:py-5 lg:backdrop-blur-[2px]"
-                    : "lg:rounded-2xl lg:border lg:border-black/[0.08] lg:bg-[#F6F5F2]/60 lg:px-4 lg:py-5 lg:backdrop-blur-[2px]"
+                  doomsday
+                    ? "lg:rounded-2xl lg:border lg:border-[#9be22d]/25 lg:px-4 lg:py-5"
+                    : isDark
+                      ? "lg:rounded-2xl lg:border lg:border-white/10 lg:bg-[#0A0A0B]/60 lg:px-4 lg:py-5 lg:backdrop-blur-[2px]"
+                      : "lg:rounded-2xl lg:border lg:border-black/[0.08] lg:bg-[#F6F5F2]/60 lg:px-4 lg:py-5 lg:backdrop-blur-[2px]"
                 }`
           }
         >
@@ -469,9 +489,11 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
       {/* ===== MOBILE BOTTOM TAB BAR ===== */}
       {!immersive && (
         <nav className={`lg:hidden fixed bottom-0 left-0 right-0 z-50 border-t shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl ${
-          isDark
-            ? "border-white/10 bg-[#0A0A0B]/95"
-            : "border-black/[0.08] bg-white/95"
+          doomsday
+            ? "doomsday-nav"
+            : navDark
+              ? "border-white/10 bg-[#0A0A0B]/95"
+              : "border-black/[0.08] bg-white/95"
         }`}>
           <div className="flex items-center justify-around px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
             {bottomTabs.map((tab) => {
@@ -486,14 +508,14 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
                     <span className={`flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition-all duration-200 active:scale-90 ${
                       isActive(tab.to)
                         ? "bg-[var(--accent)] text-white shadow-[var(--accent)]/30"
-                        : isDark
+                        : navDark
                           ? "bg-white/10 text-white/70"
                           : "bg-black/10 text-black/60"
                     }`}>
                       <tab.icon size={22} strokeWidth={isActive(tab.to) ? 2.5 : 1.8} />
                     </span>
                     <span className={`mt-0.5 text-[10px] leading-none font-medium ${
-                      isActive(tab.to) ? "font-semibold text-[var(--accent)]" : isDark ? "text-white/40" : "text-black/40"
+                      isActive(tab.to) ? "font-semibold text-[var(--accent)]" : navDark ? "text-white/40" : "text-black/40"
                     }`}>
                       {tab.label}
                     </span>
@@ -508,7 +530,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
                     onClick={() => setToolsSheetOpen(true)}
                     data-tour="mobile-tools"
                     className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all duration-200 active:scale-90 min-w-[56px] ${
-                      isDark ? "text-white/40" : "text-black/40"
+                      navDark ? "text-white/40" : "text-black/40"
                     }`}
                   >
                     <tab.icon size={20} strokeWidth={1.8} />
@@ -527,7 +549,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
                     className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all duration-200 active:scale-90 min-w-[56px] ${
                       mockActive
                         ? "text-[var(--accent)]"
-                        : isDark ? "text-white/40" : "text-black/40"
+                        : navDark ? "text-white/40" : "text-black/40"
                     }`}
                   >
                     <tab.icon size={20} strokeWidth={mockActive ? 2.5 : 1.8} />
@@ -548,7 +570,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
                   className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all duration-200 active:scale-90 min-w-[56px] ${
                     active
                       ? "text-[var(--accent)]"
-                      : isDark ? "text-white/40" : "text-black/40"
+                      : navDark ? "text-white/40" : "text-black/40"
                   }`}
                 >
                   {tab.icon ? (
@@ -576,10 +598,10 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
         <div className="lg:hidden fixed inset-0 z-[60]">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setToolsSheetOpen(false)} />
           <div className={`absolute bottom-0 left-0 right-0 rounded-t-3xl border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${
-            isDark ? "border-white/10 bg-[#141416]" : "border-black/[0.08] bg-white"
+            doomsday ? "doomsday-sheet" : navDark ? "border-white/10 bg-[#141416]" : "border-black/[0.08] bg-white"
           }`}>
             <div className="flex justify-center mb-3">
-              <div className={`w-10 h-1 rounded-full ${isDark ? "bg-white/20" : "bg-black/15"}`} />
+              <div className={`w-10 h-1 rounded-full ${navDark ? "bg-white/20" : "bg-black/15"}`} />
             </div>
             <div className="grid grid-cols-3 gap-2">
               {(recentTools.length ? recentTools : DEFAULT_TOOLS).map((item) => {
@@ -587,7 +609,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
                 return (
                   <Link key={item.to} to={item.to} onClick={() => setToolsSheetOpen(false)}
                     className={`flex flex-col items-center gap-1.5 rounded-xl p-3 transition-all active:scale-95 ${
-                      isDark ? "bg-white/[0.05] hover:bg-white/[0.08] text-white/70" : "bg-black/[0.03] hover:bg-black/[0.06] text-black/60"
+                      navDark ? "bg-white/[0.05] hover:bg-white/[0.08] text-white/70" : "bg-black/[0.03] hover:bg-black/[0.06] text-black/60"
                     }`}>
                     <Icon size={20} className={isActive(item.to) ? "text-[var(--accent)]" : ""} />
                     <span className="text-[10px] leading-tight font-medium text-center line-clamp-2">{item.label}</span>
@@ -597,7 +619,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
             </div>
             <Link to="/tools" onClick={() => setToolsSheetOpen(false)}
               className={`mt-3 flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
-                isDark ? "border-white/15 text-[var(--accent)] hover:bg-white/[0.06]" : "border-black/10 text-[var(--accent)] hover:bg-black/[0.03]"
+                navDark ? "border-white/15 text-[var(--accent)] hover:bg-white/[0.06]" : "border-black/10 text-[var(--accent)] hover:bg-black/[0.03]"
               }`}>
               All tools →
             </Link>
@@ -610,23 +632,23 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
         <div className="lg:hidden fixed inset-0 z-[60]">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMockSheetOpen(false)} />
           <div className={`absolute bottom-0 left-0 right-0 rounded-t-3xl border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${
-            isDark ? "border-white/10 bg-[#141416]" : "border-black/[0.08] bg-white"
+            doomsday ? "doomsday-sheet" : navDark ? "border-white/10 bg-[#141416]" : "border-black/[0.08] bg-white"
           }`}>
             <div className="flex justify-center mb-3">
-              <div className={`w-10 h-1 rounded-full ${isDark ? "bg-white/20" : "bg-black/15"}`} />
+              <div className={`w-10 h-1 rounded-full ${navDark ? "bg-white/20" : "bg-black/15"}`} />
             </div>
-            <h3 className={`text-sm font-bold mb-3 ${isDark ? "text-white/70" : "text-black/60"}`}>Mock Tests</h3>
+            <h3 className={`text-sm font-bold mb-3 ${navDark ? "text-white/70" : "text-black/60"}`}>Mock Tests</h3>
             <div className="grid grid-cols-2 gap-2">
               <Link to="/" onClick={() => setMockSheetOpen(false)}
                 className={`flex flex-col items-center gap-1.5 rounded-xl p-4 transition-all active:scale-95 ${
-                  isDark ? "bg-white/[0.05] hover:bg-white/[0.08] text-white/70" : "bg-black/[0.03] hover:bg-black/[0.06] text-black/60"
+                  navDark ? "bg-white/[0.05] hover:bg-white/[0.08] text-white/70" : "bg-black/[0.03] hover:bg-black/[0.06] text-black/60"
                 }`}>
                 <Book size={24} />
                 <span className="text-xs font-medium">Cambridge</span>
               </Link>
               <Link to="/mocks" onClick={() => setMockSheetOpen(false)}
                 className={`flex flex-col items-center gap-1.5 rounded-xl p-4 transition-all active:scale-95 ${
-                  isDark ? "bg-white/[0.05] hover:bg-white/[0.08] text-white/70" : "bg-black/[0.03] hover:bg-black/[0.06] text-black/60"
+                  navDark ? "bg-white/[0.05] hover:bg-white/[0.08] text-white/70" : "bg-black/[0.03] hover:bg-black/[0.06] text-black/60"
                 }`}>
                 <GraduationCap size={24} />
                 <span className="text-xs font-medium">Our Mock</span>
@@ -637,7 +659,7 @@ export default function MainLayout({ theme, toggleTheme, registered }) {
       )}
 
       <OnboardingTour
-        isDark={isDark}
+        isDark={isDark || doomsday}
         disabled={immersive || ["/intro", "/login", "/register"].includes(pathname)}
       />
     </div>
